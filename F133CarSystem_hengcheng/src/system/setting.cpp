@@ -494,8 +494,27 @@ void enable_usb_adb(bool enabled) {
 	storage::put_int(USB_MODE, mode);
 }
 
+// std::string get_dev_name() {
+// 	return storage::get_string(DEV_NAME, DEVICE_TYPE + fy::gen_uuid_str());
+// }
 std::string get_dev_name() {
-	return storage::get_string(DEV_NAME, DEVICE_TYPE + fy::gen_uuid_str());
+   std::string stored_name = storage::get_string(DEV_NAME, DEVICE_TYPE + fy::gen_uuid_str());
+   if (stored_name.empty()) {
+       // 生成设备名称，确保不为空或0000
+       std::string uuid = fy::gen_uuid_str();
+       if (uuid == "_0000" || uuid.empty()) {
+           // 备用生成方法
+           srand(time(NULL));
+           uint16_t id = (time(NULL) & 0xFFFF) ^ (rand() & 0xFFFF);
+           if (id == 0) id = 0x1234;
+           char buf[8];
+           sprintf(buf, "_%04X", id);
+           uuid = std::string(buf);
+       }
+       stored_name = DEVICE_TYPE + uuid;
+       storage::put_string(DEV_NAME, stored_name);
+   }
+   return stored_name;
 }
 
 void set_bt_name(const std::string &name) {
