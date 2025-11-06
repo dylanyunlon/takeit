@@ -38,6 +38,7 @@
 #include "mode_observer.h"
 #include "link/context.h"
 #include "mode_observer.h"
+#include "sysapp_context.h"
 
 #define LINK_RESTART_TIMER 1
 
@@ -202,6 +203,9 @@ static void onUI_intent(const Intent *intentPtr) {
 static void onUI_show() {
 //	app::show_headwnd_widget();
 	mode::set_switch_mode(E_SWITCH_MODE_NULL);
+	if (!app::is_show_topbar()) {
+		app::show_topbar();
+	}
 }
 
 /*
