@@ -105,7 +105,7 @@ static void _bt_power_cb(bt_power_state_e state) {
 		mbtEnableWindowPtr->hideWnd();
 		mconnDevTextViewPtr->setTextTr("ununited");
 		mopeningWndPtr->hideWnd();
-		iconRotate.requestExit();
+//		iconRotate.requestExit();
 		menableButtonPtr->setVisible(true);
 		//menableButtonPtr->setInvalid(false);
 		menableButtonPtr->setSelected(false);
@@ -113,16 +113,17 @@ static void _bt_power_cb(bt_power_state_e state) {
 	case E_BT_POWER_STATE_ON:
 		//menableButtonPtr->setInvalid(false);
 		mopeningWndPtr->hideWnd();
-		iconRotate.requestExit();
+//		iconRotate.requestExit();
 		menableButtonPtr->setVisible(true);
 		menableButtonPtr->setSelected(true);
 		mbtEnableWindowPtr->showWnd();
 		break;
 	case E_BT_POWER_STATE_CHANGING:
-		mopeningWndPtr->showWnd();
-		iconRotate.run();
-		menableButtonPtr->setVisible(false);
-		//menableButtonPtr->setInvalid(true);
+//		mopeningWndPtr->showWnd();
+		mopeningWndPtr->hideWnd();
+//		iconRotate.run();
+//		menableButtonPtr->setVisible(false);
+//		menableButtonPtr->setInvalid(true);
 		break;
 	}
 }
@@ -264,8 +265,13 @@ static void onUI_intent(const Intent *intentPtr) {
  * 当界面显示时触发
  */
 static void onUI_show() {
-	iconRotate.SetCtrl(mopeningPointerPtr, mopeningWndPtr);
+//	iconRotate.SetCtrl(mopeningPointerPtr, mopeningWndPtr);
 	_bt_info_init();
+	if(sys::setting::get_bt_power_key()){
+		bt::power_on();
+	}else{
+		bt::power_off();
+	}
 	mode::set_switch_mode(E_SWITCH_MODE_NULL);
 }
 
@@ -273,8 +279,8 @@ static void onUI_show() {
  * 当界面隐藏时触发
  */
 static void onUI_hide() {
-	if (iconRotate.isRunning())
-		iconRotate.requestExitAndWait();
+//	if (iconRotate.isRunning())
+//		iconRotate.requestExitAndWait();
 
 }
 
@@ -283,8 +289,8 @@ static void onUI_hide() {
  */
 static void onUI_quit() {
 //	phone_book_sort.requestExitAndWait();
-	if (iconRotate.isRunning())
-		iconRotate.requestExitAndWait();
+//	if (iconRotate.isRunning())
+//		iconRotate.requestExitAndWait();
 	_bt_remove_cb();
 }
 
@@ -356,19 +362,19 @@ static void onListItemClick_matchedListView(ZKListView *pListView, int index, in
 	bt_dev_t click_dev;
 	bt::get_matched_dev_by_index(index, click_dev);
 
-	bt_dev_t conn_dev = bt::get_connect_dev();
-
-	if (click_dev.addr == conn_dev.addr) {
-		return;
-	}
-	if (bt::get_connect_state() == E_BT_CONNECT_STATE_CONNECTED) {
-		mconnectedNameTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_DOTS);
-		mconnectedNameTextViewPtr->setText(conn_dev.name);
-		mdisConnectWindowPtr->showWnd();
-		next_connect_bt_info = click_dev;
-	} else {
-		bt::connect(click_dev.addr.c_str());
-	}
+//	bt_dev_t conn_dev = bt::get_connect_dev();
+//
+//	if (click_dev.addr == conn_dev.addr) {
+//		return;
+//	}
+//	if (bt::get_connect_state() == E_BT_CONNECT_STATE_CONNECTED) {
+//		mconnectedNameTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_DOTS);
+//		mconnectedNameTextViewPtr->setText(conn_dev.name);
+//		mdisConnectWindowPtr->showWnd();
+//		next_connect_bt_info = click_dev;
+//	} else {
+//		bt::connect(click_dev.addr.c_str());
+//	}
 }
 
 static int getListItemCount_btListView(const ZKListView *pListView) {
@@ -493,6 +499,9 @@ static bool onButtonClick_queryMusicButton(ZKButton *pButton) {
     	mbtTipsWindowPtr->showWnd();
     	return false;
     }
+	if (bt::is_calling()) {
+		return false;
+	}
 //    uart::set_sound_channel(SOUND_CHANNEL_BT);
     audio::change_audio_type(E_AUDIO_TYPE_BT_MUSIC);
     bt::set_bt_mute(false, true);
