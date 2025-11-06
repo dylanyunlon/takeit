@@ -4,19 +4,7 @@
 #include "mainActivity.h"
 
 /*TAG:GlobalVariable全局变量*/
-static ZKButton* msettingPage2ButtonPtr;
-static ZKButton* malbumPage2ButtonPtr;
-static ZKButton* mvideoPage2ButtonPtr;
-static ZKButton* mmusicPage2ButtonPtr;
-static ZKButton* mbluetoothPage2ButtonPtr;
-static ZKButton* mmiracastPage2ButtonPtr;
-static ZKButton* maicastPage2ButtonPtr;
-static ZKButton* mairplayPage2ButtonPtr;
-static ZKButton* mandroidautoPage2ButtonPtr;
-static ZKButton* mcarplayPage2ButtonPtr;
-static ZKRadioGroup* mpage3RadioGroupPtr;
-static ZKButton* maudiooutputButtonPtr;
-static ZKWindow* mWindow4Ptr;
+static ZKTextView* mmusicPicTextViewPtr;
 static ZKTextView* mtimeTextViewPtr;
 static ZKTextView* mweekTextViewPtr;
 static ZKTextView* mdateTextViewPtr;
@@ -30,10 +18,7 @@ static ZKButton* mvideoButtonPtr;
 static ZKButton* msettingButtonPtr;
 static ZKButton* mappsButtonPtr;
 static ZKTextView* mTextView4Ptr;
-static ZKRadioGroup* mStatusRadioGroupPtr;
-static ZKWindow* mWindow3Ptr;
 static ZKWindow* mWindow2Ptr;
-static ZKPageWindow* mPageWindow1Ptr;
 static ZKTextView* mTextView6Ptr;
 static ZKWindow* mWindow5Ptr;
 static ZKWindow* mlinkTipsWindowPtr;
@@ -43,7 +28,6 @@ static ZKWindow* mbtTipsWindowPtr;
 static ZKTextView* martistTextViewPtr;
 static ZKTextView* mTextView1Ptr;
 static ZKButton* mToMusicPtr;
-static ZKTextView* mmusicPicTextViewPtr;
 static ZKSeekBar* mPlayProgressSeekbarPtr;
 static ZKTextView* mTextView2Ptr;
 static ZKButton* mPrevButtonPtr;
@@ -89,17 +73,6 @@ typedef struct {
 
 /*TAG:ButtonCallbackTab按键映射表*/
 static S_ButtonCallback sButtonCallbackTab[] = {
-    ID_MAIN_settingPage2Button, onButtonClick_settingPage2Button,
-    ID_MAIN_albumPage2Button, onButtonClick_albumPage2Button,
-    ID_MAIN_videoPage2Button, onButtonClick_videoPage2Button,
-    ID_MAIN_musicPage2Button, onButtonClick_musicPage2Button,
-    ID_MAIN_bluetoothPage2Button, onButtonClick_bluetoothPage2Button,
-    ID_MAIN_miracastPage2Button, onButtonClick_miracastPage2Button,
-    ID_MAIN_aicastPage2Button, onButtonClick_aicastPage2Button,
-    ID_MAIN_airplayPage2Button, onButtonClick_airplayPage2Button,
-    ID_MAIN_androidautoPage2Button, onButtonClick_androidautoPage2Button,
-    ID_MAIN_carplayPage2Button, onButtonClick_carplayPage2Button,
-    ID_MAIN_audiooutputButton, onButtonClick_audiooutputButton,
     ID_MAIN_androidautoButton, onButtonClick_androidautoButton,
     ID_MAIN_carplayButton, onButtonClick_carplayButton,
     ID_MAIN_airpalyButton, onButtonClick_airpalyButton,
@@ -180,8 +153,6 @@ typedef struct {
 }S_RadioGroupCallback;
 /*TAG:RadioGroupCallbackTab*/
 static S_RadioGroupCallback SRadioGroupCallbackTab[] = {
-    ID_MAIN_page3RadioGroup, onCheckedChanged_page3RadioGroup,
-    ID_MAIN_StatusRadioGroup, onCheckedChanged_StatusRadioGroup,
 };
 
 mainActivity::mainActivity() {
@@ -197,19 +168,7 @@ mainActivity::~mainActivity() {
     unregisterProtocolDataUpdateListener(onProtocolDataUpdate);
     onUI_quit();
     mActivityPtr = NULL;
-    msettingPage2ButtonPtr = NULL;
-    malbumPage2ButtonPtr = NULL;
-    mvideoPage2ButtonPtr = NULL;
-    mmusicPage2ButtonPtr = NULL;
-    mbluetoothPage2ButtonPtr = NULL;
-    mmiracastPage2ButtonPtr = NULL;
-    maicastPage2ButtonPtr = NULL;
-    mairplayPage2ButtonPtr = NULL;
-    mandroidautoPage2ButtonPtr = NULL;
-    mcarplayPage2ButtonPtr = NULL;
-    mpage3RadioGroupPtr = NULL;
-    maudiooutputButtonPtr = NULL;
-    mWindow4Ptr = NULL;
+    mmusicPicTextViewPtr = NULL;
     mtimeTextViewPtr = NULL;
     mweekTextViewPtr = NULL;
     mdateTextViewPtr = NULL;
@@ -223,10 +182,7 @@ mainActivity::~mainActivity() {
     msettingButtonPtr = NULL;
     mappsButtonPtr = NULL;
     mTextView4Ptr = NULL;
-    mStatusRadioGroupPtr = NULL;
-    mWindow3Ptr = NULL;
     mWindow2Ptr = NULL;
-    mPageWindow1Ptr = NULL;
     mTextView6Ptr = NULL;
     mWindow5Ptr = NULL;
     mlinkTipsWindowPtr = NULL;
@@ -236,7 +192,6 @@ mainActivity::~mainActivity() {
     martistTextViewPtr = NULL;
     mTextView1Ptr = NULL;
     mToMusicPtr = NULL;
-    mmusicPicTextViewPtr = NULL;
     mPlayProgressSeekbarPtr = NULL;
     mTextView2Ptr = NULL;
     mPrevButtonPtr = NULL;
@@ -254,19 +209,7 @@ const char* mainActivity::getAppName() const{
 //TAG:onCreate
 void mainActivity::onCreate() {
 	Activity::onCreate();
-    msettingPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN_settingPage2Button);
-    malbumPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN_albumPage2Button);
-    mvideoPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN_videoPage2Button);
-    mmusicPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN_musicPage2Button);
-    mbluetoothPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN_bluetoothPage2Button);
-    mmiracastPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN_miracastPage2Button);
-    maicastPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN_aicastPage2Button);
-    mairplayPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN_airplayPage2Button);
-    mandroidautoPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN_androidautoPage2Button);
-    mcarplayPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN_carplayPage2Button);
-    mpage3RadioGroupPtr = (ZKRadioGroup*)findControlByID(ID_MAIN_page3RadioGroup);if(mpage3RadioGroupPtr!= NULL){mpage3RadioGroupPtr->setCheckedChangeListener(this);}
-    maudiooutputButtonPtr = (ZKButton*)findControlByID(ID_MAIN_audiooutputButton);
-    mWindow4Ptr = (ZKWindow*)findControlByID(ID_MAIN_Window4);
+    mmusicPicTextViewPtr = (ZKTextView*)findControlByID(ID_MAIN_musicPicTextView);
     mtimeTextViewPtr = (ZKTextView*)findControlByID(ID_MAIN_timeTextView);
     mweekTextViewPtr = (ZKTextView*)findControlByID(ID_MAIN_weekTextView);
     mdateTextViewPtr = (ZKTextView*)findControlByID(ID_MAIN_dateTextView);
@@ -280,12 +223,9 @@ void mainActivity::onCreate() {
     msettingButtonPtr = (ZKButton*)findControlByID(ID_MAIN_settingButton);
     mappsButtonPtr = (ZKButton*)findControlByID(ID_MAIN_appsButton);
     mTextView4Ptr = (ZKTextView*)findControlByID(ID_MAIN_TextView4);
-    mStatusRadioGroupPtr = (ZKRadioGroup*)findControlByID(ID_MAIN_StatusRadioGroup);if(mStatusRadioGroupPtr!= NULL){mStatusRadioGroupPtr->setCheckedChangeListener(this);}
 //    if(mappSlideWindowPtr!= NULL){
 //    }
-    mWindow3Ptr = (ZKWindow*)findControlByID(ID_MAIN_Window3);
     mWindow2Ptr = (ZKWindow*)findControlByID(ID_MAIN_Window2);
-    mPageWindow1Ptr = (ZKPageWindow*)findControlByID(ID_MAIN_PageWindow1);
     mTextView6Ptr = (ZKTextView*)findControlByID(ID_MAIN_TextView6);
     mWindow5Ptr = (ZKWindow*)findControlByID(ID_MAIN_Window5);
     mlinkTipsWindowPtr = (ZKWindow*)findControlByID(ID_MAIN_linkTipsWindow);
@@ -295,7 +235,6 @@ void mainActivity::onCreate() {
     martistTextViewPtr = (ZKTextView*)findControlByID(ID_MAIN_artistTextView);
     mTextView1Ptr = (ZKTextView*)findControlByID(ID_MAIN_TextView1);
     mToMusicPtr = (ZKButton*)findControlByID(ID_MAIN_ToMusic);
-    mmusicPicTextViewPtr = (ZKTextView*)findControlByID(ID_MAIN_musicPicTextView);
     mPlayProgressSeekbarPtr = (ZKSeekBar*)findControlByID(ID_MAIN_PlayProgressSeekbar);if(mPlayProgressSeekbarPtr!= NULL){mPlayProgressSeekbarPtr->setSeekBarChangeListener(this);}
     mTextView2Ptr = (ZKTextView*)findControlByID(ID_MAIN_TextView2);
     mPrevButtonPtr = (ZKButton*)findControlByID(ID_MAIN_PrevButton);

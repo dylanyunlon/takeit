@@ -170,7 +170,7 @@ void reverseActivity::onClick(ZKBase *pBase) {
 
 void reverseActivity::onResume() {
 	Activity::onResume();
-    mCameraViewReversePtr->startPreview();
+//  mCameraViewReversePtr->startPreview();
 	EASYUICONTEXT->registerGlobalTouchListener(this);
 	startVideoLoopPlayback();
 	onUI_show();

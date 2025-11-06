@@ -13,7 +13,6 @@
 
 #include "utils/Log.h"
 #include "control/ZKDigitalClock.h"
-#include "window/ZKPageWindow.h"
 #include "control/ZKButton.h"
 #include "control/ZKCircleBar.h"
 #include "control/ZKDiagram.h"
@@ -28,21 +27,7 @@
 #include "window/ZKSlideWindow.h"
 
 /*TAG:Macro宏ID*/
-#define ID_MAIN_settingPage2Button    20020
-#define ID_MAIN_albumPage2Button    20019
-#define ID_MAIN_videoPage2Button    20018
-#define ID_MAIN_musicPage2Button    20017
-#define ID_MAIN_bluetoothPage2Button    20016
-#define ID_MAIN_miracastPage2Button    20015
-#define ID_MAIN_aicastPage2Button    20014
-#define ID_MAIN_airplayPage2Button    20013
-#define ID_MAIN_androidautoPage2Button    20012
-#define ID_MAIN_carplayPage2Button    20011
-#define ID_MAIN_page3RadioGroup    94002
-#define ID_MAIN_audiooutputButton    20010
-#define ID_MAIN_RadioButton3    22004
-#define ID_MAIN_RadioButton2    22003
-#define ID_MAIN_Window4    110003
+#define ID_MAIN_musicPicTextView    50004
 #define ID_MAIN_timeTextView    50011
 #define ID_MAIN_weekTextView    50010
 #define ID_MAIN_dateTextView    50009
@@ -56,12 +41,7 @@
 #define ID_MAIN_settingButton    20002
 #define ID_MAIN_appsButton    20001
 #define ID_MAIN_TextView4    50005
-#define ID_MAIN_RadioButton1    22002
-#define ID_MAIN_RadioButton0    22001
-#define ID_MAIN_StatusRadioGroup    94001
-#define ID_MAIN_Window3    110002
 #define ID_MAIN_Window2    110001
-#define ID_MAIN_PageWindow1    31001
 #define ID_MAIN_TextView6    50013
 #define ID_MAIN_Window5    110011
 #define ID_MAIN_linkTipsWindow    110010
@@ -71,7 +51,6 @@
 #define ID_MAIN_artistTextView    50015
 #define ID_MAIN_TextView1    50002
 #define ID_MAIN_ToMusic    20021
-#define ID_MAIN_musicPicTextView    50004
 #define ID_MAIN_PlayProgressSeekbar    91002
 #define ID_MAIN_TextView2    50003
 #define ID_MAIN_PrevButton    20023
