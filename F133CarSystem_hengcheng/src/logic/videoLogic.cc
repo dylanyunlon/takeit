@@ -640,6 +640,9 @@ static void obtainListItemData_videoListView(ZKListView *pListView,ZKListView::Z
 static void onListItemClick_videoListView(ZKListView *pListView, int index, int id) {
     //LOGD(" onListItemClick_ videoListView  !!!\n");
 //	uart::set_sound_channel(SOUND_CHANNEL_ARM);
+	if (bt::is_calling()) {
+		return ;
+	}
 
 	// 标记为从列表进入视频播放界面
 	video_enter_type = E_VIDEO_ENTER_FROM_LIST;
@@ -768,12 +771,18 @@ static bool onButtonClick_playModeButton(ZKButton *pButton) {
 
 static bool onButtonClick_PrevButton(ZKButton *pButton) {
     LOGD(" ButtonClick PrevButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     video_prev(true);
     return false;
 }
 
 static bool onButtonClick_PlayButton(ZKButton *pButton) {
     LOGD(" ButtonClick PlayButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     if (-1 == _s_play_index) {
     	return false;
     } else if (mVideoviewTTPtr->isPlaying()) {
@@ -789,6 +798,9 @@ static bool onButtonClick_PlayButton(ZKButton *pButton) {
 
 static bool onButtonClick_NextButton(ZKButton *pButton) {
     LOGD(" ButtonClick NextButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     video_next(true);
     return false;
 }
