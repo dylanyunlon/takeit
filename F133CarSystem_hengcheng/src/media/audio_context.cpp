@@ -194,8 +194,10 @@ void change_audio_type(audio_type_e type) {
 			continue;
 		}
 
-		if (_s_audio_controller_tab[i].is_playing()) {
-			_s_audio_controller_tab[i].pause();
+		if(_s_audio_controller_tab[i].type != E_AUDIO_TYPE_BT_MUSIC){
+			if (_s_audio_controller_tab[i].is_playing()) {
+				_s_audio_controller_tab[i].pause();
+			}
 		}
 	}
 
@@ -229,6 +231,11 @@ void handle_phone(audio_type_e type, bool phoning) {
 		break;
 	}
 
+	if (vol >= 0) {
+		// arm静音
+		_set_arm_vol(0);
+	}
+
 	for (size_t i = 0; i < TAB_SIZE(_s_audio_controller_tab); ++i) {
 		// 相同模块下不处理音频逻辑，由模块内部处理好
 		if (_is_same_module(_s_audio_controller_tab[i].type, type)) {
@@ -252,18 +259,17 @@ void handle_phone(audio_type_e type, bool phoning) {
 			}
 		}
 	}
-	DELAY(500);
-	LOGD("--%d-- --%s-- vol:%.1f \n", __LINE__, __FILE__, vol);
-	if (vol >= 0) {
-		// arm静音
-		LOGE("[audio] lk::get_lylink_type() = %d", lk::get_lylink_type());
-		if (lk::get_lylink_type() == LINK_TYPE_WIFICP) {
-			_set_arm_vol(0);
-		} else {
-			// 蓝牙通话需要直接修改mcu音量
-			_set_system_vol_imp(0);
-		}
-	}
+	// DELAY(500);
+	// LOGD("--%d-- --%s-- vol:%.1f \n", __LINE__, __FILE__, vol);
+	// if (vol >= 0) {
+	// 	// arm静音
+	// 	if (lk::get_lylink_type() == LINK_TYPE_WIFICP) {
+	// 		_set_arm_vol(0);
+	// 	} else {
+	// 		// 蓝牙通话需要直接修改mcu音量
+	// 		_set_system_vol_imp(0);
+	// 	}
+	// }
 
 	_select_audio_source(phoning ? type : get_audio_type());
 	LOGD("--%d-- --%s-- vol:%.1f \n", __LINE__, __FILE__, vol);
@@ -272,11 +278,10 @@ void handle_phone(audio_type_e type, bool phoning) {
 #if BT_MODULE == BT_MODULE_LYGOC
 		if (type == E_AUDIO_TYPE_BT_PHONE && phoning) { bt::call_vol(_s_lylink_call_vol); }
 #endif
+
 		DELAY(150);
-//		if (lk::get_lylink_type() == LINK_TYPE_WIFICP) {
-//			_set_arm_vol(1.0);
-//		}
 		_set_arm_vol(1.0);
+
 		if (type == E_AUDIO_TYPE_BT_PHONE && !phoning){
 			_set_system_vol_imp(vol);
 		}else if(type == E_AUDIO_TYPE_LYLINK_PHONE){
