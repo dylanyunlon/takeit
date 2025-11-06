@@ -259,17 +259,17 @@ void handle_phone(audio_type_e type, bool phoning) {
 			}
 		}
 	}
-	// DELAY(500);
-	// LOGD("--%d-- --%s-- vol:%.1f \n", __LINE__, __FILE__, vol);
-	// if (vol >= 0) {
-	// 	// arm静音
-	// 	if (lk::get_lylink_type() == LINK_TYPE_WIFICP) {
-	// 		_set_arm_vol(0);
-	// 	} else {
-	// 		// 蓝牙通话需要直接修改mcu音量
-	// 		_set_system_vol_imp(0);
-	// 	}
-	// }
+//	DELAY(500);
+//	LOGD("--%d-- --%s-- vol:%.1f \n", __LINE__, __FILE__, vol);
+//	if (vol >= 0) {
+//		// arm静音
+//		if (lk::get_lylink_type() == LINK_TYPE_WIFICP) {
+//			_set_arm_vol(0);
+//		} else {
+//			// 蓝牙通话需要直接修改mcu音量
+//			_set_system_vol_imp(0);
+//		}
+//	}
 
 	_select_audio_source(phoning ? type : get_audio_type());
 	LOGD("--%d-- --%s-- vol:%.1f \n", __LINE__, __FILE__, vol);

@@ -4,14 +4,15 @@
 #include "main2Activity.h"
 
 /*TAG:GlobalVariable全局变量*/
-static ZKTextView* mTextView6Ptr;
-static ZKWindow* mWindow5Ptr;
-static ZKWindow* mlinkTipsWindowPtr;
 static ZKTextView* mTextView3Ptr;
 static ZKWindow* mWindow1Ptr;
 static ZKWindow* mbtTipsWindowPtr;
+static ZKTextView* mTextView6Ptr;
+static ZKWindow* mWindow5Ptr;
+static ZKWindow* mlinkTipsWindowPtr;
 static ZKButton* maudiooutputButtonPtr;
 static ZKRadioGroup* mpage3RadioGroupPtr;
+static ZKTextView* mTextView7Ptr;
 static ZKWindow* mWindow4Ptr;
 static ZKButton* msettingPage2ButtonPtr;
 static ZKButton* malbumPage2ButtonPtr;
@@ -24,6 +25,7 @@ static ZKButton* mairplayPage2ButtonPtr;
 static ZKButton* mandroidautoPage2ButtonPtr;
 static ZKButton* mcarplayPage2ButtonPtr;
 static ZKRadioGroup* mStatusRadioGroupPtr;
+static ZKTextView* mTextView5Ptr;
 static ZKWindow* mWindow3Ptr;
 static ZKPageWindow* mPageWindow1Ptr;
 static main2Activity* mActivityPtr;
@@ -157,14 +159,15 @@ main2Activity::~main2Activity() {
     unregisterProtocolDataUpdateListener(onProtocolDataUpdate);
     onUI_quit();
     mActivityPtr = NULL;
-    mTextView6Ptr = NULL;
-    mWindow5Ptr = NULL;
-    mlinkTipsWindowPtr = NULL;
     mTextView3Ptr = NULL;
     mWindow1Ptr = NULL;
     mbtTipsWindowPtr = NULL;
+    mTextView6Ptr = NULL;
+    mWindow5Ptr = NULL;
+    mlinkTipsWindowPtr = NULL;
     maudiooutputButtonPtr = NULL;
     mpage3RadioGroupPtr = NULL;
+    mTextView7Ptr = NULL;
     mWindow4Ptr = NULL;
     msettingPage2ButtonPtr = NULL;
     malbumPage2ButtonPtr = NULL;
@@ -177,6 +180,7 @@ main2Activity::~main2Activity() {
     mandroidautoPage2ButtonPtr = NULL;
     mcarplayPage2ButtonPtr = NULL;
     mStatusRadioGroupPtr = NULL;
+    mTextView5Ptr = NULL;
     mWindow3Ptr = NULL;
     mPageWindow1Ptr = NULL;
 }
@@ -188,14 +192,15 @@ const char* main2Activity::getAppName() const{
 //TAG:onCreate
 void main2Activity::onCreate() {
 	Activity::onCreate();
-    mTextView6Ptr = (ZKTextView*)findControlByID(ID_MAIN2_TextView6);
-    mWindow5Ptr = (ZKWindow*)findControlByID(ID_MAIN2_Window5);
-    mlinkTipsWindowPtr = (ZKWindow*)findControlByID(ID_MAIN2_linkTipsWindow);
     mTextView3Ptr = (ZKTextView*)findControlByID(ID_MAIN2_TextView3);
     mWindow1Ptr = (ZKWindow*)findControlByID(ID_MAIN2_Window1);
     mbtTipsWindowPtr = (ZKWindow*)findControlByID(ID_MAIN2_btTipsWindow);
+    mTextView6Ptr = (ZKTextView*)findControlByID(ID_MAIN2_TextView6);
+    mWindow5Ptr = (ZKWindow*)findControlByID(ID_MAIN2_Window5);
+    mlinkTipsWindowPtr = (ZKWindow*)findControlByID(ID_MAIN2_linkTipsWindow);
     maudiooutputButtonPtr = (ZKButton*)findControlByID(ID_MAIN2_audiooutputButton);
     mpage3RadioGroupPtr = (ZKRadioGroup*)findControlByID(ID_MAIN2_page3RadioGroup);if(mpage3RadioGroupPtr!= NULL){mpage3RadioGroupPtr->setCheckedChangeListener(this);}
+    mTextView7Ptr = (ZKTextView*)findControlByID(ID_MAIN2_TextView7);
     mWindow4Ptr = (ZKWindow*)findControlByID(ID_MAIN2_Window4);
     msettingPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN2_settingPage2Button);
     malbumPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN2_albumPage2Button);
@@ -208,6 +213,7 @@ void main2Activity::onCreate() {
     mandroidautoPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN2_androidautoPage2Button);
     mcarplayPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN2_carplayPage2Button);
     mStatusRadioGroupPtr = (ZKRadioGroup*)findControlByID(ID_MAIN2_StatusRadioGroup);if(mStatusRadioGroupPtr!= NULL){mStatusRadioGroupPtr->setCheckedChangeListener(this);}
+    mTextView5Ptr = (ZKTextView*)findControlByID(ID_MAIN2_TextView5);
     mWindow3Ptr = (ZKWindow*)findControlByID(ID_MAIN2_Window3);
     mPageWindow1Ptr = (ZKPageWindow*)findControlByID(ID_MAIN2_PageWindow1);
 	mActivityPtr = this;

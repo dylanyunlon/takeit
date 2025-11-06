@@ -28,6 +28,12 @@
 
 /*TAG:Macro宏ID*/
 #define ID_MAIN_musicPicTextView    50004
+#define ID_MAIN_Window2    110001
+#define ID_MAIN_TextViewCpAppbg    50019
+#define ID_MAIN_musictext    50018
+#define ID_MAIN_TextView8    50017
+#define ID_MAIN_mainDurationTextView    50016
+#define ID_MAIN_mainCurPosTextView    50014
 #define ID_MAIN_timeTextView    50011
 #define ID_MAIN_weekTextView    50010
 #define ID_MAIN_dateTextView    50009
@@ -41,7 +47,6 @@
 #define ID_MAIN_settingButton    20002
 #define ID_MAIN_appsButton    20001
 #define ID_MAIN_TextView4    50005
-#define ID_MAIN_Window2    110001
 #define ID_MAIN_TextView6    50013
 #define ID_MAIN_Window5    110011
 #define ID_MAIN_linkTipsWindow    110010

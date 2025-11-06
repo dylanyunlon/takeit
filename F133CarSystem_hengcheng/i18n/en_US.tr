@@ -185,8 +185,7 @@ the contact?</string>
     <string name="No files">No files</string>
     <string name="Display parameter adjustment">Display parameter adjustment</string>
     <string name="model">MCU model</string>
-    <string name="There are available upgrade files, do you want to upgrade?">There are available upgrade files, 
-do you want to upgrade?</string>
+    <string name="There are available upgrade files, do you want to upgrade?">There are available upgrade files, do you want to upgrade?</string>
     <string name="No upgrade files found.">No upgrade files found.</string>
     <string name="Upgrade complete">Upgrade complete</string>
     <string name="Latest version">Latest version</string>

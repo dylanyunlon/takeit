@@ -215,6 +215,7 @@ static bool video_ctrl_play(const char* file, int msec = 0) {
 //		return false;
 //	}
 	else {
+		LOGD("[Video] Video gannina !   %s\n", file);
 		if(!mvideoPlayWindowPtr->isWndShow()) {
 			mvideoPlayWindowPtr->showWnd();
 			mVideoCtrlWindowPtr->hideWnd();

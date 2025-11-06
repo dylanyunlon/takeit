@@ -231,7 +231,7 @@ static bool onButtonClick_outButton(ZKButton *pButton) {
 
 static bool onButtonClick_queryMusicButton(ZKButton *pButton) {
     LOGD(" ButtonClick queryMusicButton !!!\n");
-	if (bt::is_calling()) {
+    if (bt::is_calling()) {
 		return false;
 	}
     audio::change_audio_type(E_AUDIO_TYPE_BT_MUSIC);

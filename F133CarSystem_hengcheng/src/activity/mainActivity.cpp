@@ -5,6 +5,12 @@
 
 /*TAG:GlobalVariable全局变量*/
 static ZKTextView* mmusicPicTextViewPtr;
+static ZKWindow* mWindow2Ptr;
+static ZKTextView* mTextViewCpAppbgPtr;
+static ZKTextView* mmusictextPtr;
+static ZKTextView* mTextView8Ptr;
+static ZKTextView* mmainDurationTextViewPtr;
+static ZKTextView* mmainCurPosTextViewPtr;
 static ZKTextView* mtimeTextViewPtr;
 static ZKTextView* mweekTextViewPtr;
 static ZKTextView* mdateTextViewPtr;
@@ -18,7 +24,6 @@ static ZKButton* mvideoButtonPtr;
 static ZKButton* msettingButtonPtr;
 static ZKButton* mappsButtonPtr;
 static ZKTextView* mTextView4Ptr;
-static ZKWindow* mWindow2Ptr;
 static ZKTextView* mTextView6Ptr;
 static ZKWindow* mWindow5Ptr;
 static ZKWindow* mlinkTipsWindowPtr;
@@ -169,6 +174,12 @@ mainActivity::~mainActivity() {
     onUI_quit();
     mActivityPtr = NULL;
     mmusicPicTextViewPtr = NULL;
+    mWindow2Ptr = NULL;
+    mTextViewCpAppbgPtr = NULL;
+    mmusictextPtr = NULL;
+    mTextView8Ptr = NULL;
+    mmainDurationTextViewPtr = NULL;
+    mmainCurPosTextViewPtr = NULL;
     mtimeTextViewPtr = NULL;
     mweekTextViewPtr = NULL;
     mdateTextViewPtr = NULL;
@@ -182,7 +193,6 @@ mainActivity::~mainActivity() {
     msettingButtonPtr = NULL;
     mappsButtonPtr = NULL;
     mTextView4Ptr = NULL;
-    mWindow2Ptr = NULL;
     mTextView6Ptr = NULL;
     mWindow5Ptr = NULL;
     mlinkTipsWindowPtr = NULL;
@@ -210,6 +220,12 @@ const char* mainActivity::getAppName() const{
 void mainActivity::onCreate() {
 	Activity::onCreate();
     mmusicPicTextViewPtr = (ZKTextView*)findControlByID(ID_MAIN_musicPicTextView);
+    mWindow2Ptr = (ZKWindow*)findControlByID(ID_MAIN_Window2);
+    mTextViewCpAppbgPtr = (ZKTextView*)findControlByID(ID_MAIN_TextViewCpAppbg);
+    mmusictextPtr = (ZKTextView*)findControlByID(ID_MAIN_musictext);
+    mTextView8Ptr = (ZKTextView*)findControlByID(ID_MAIN_TextView8);
+    mmainDurationTextViewPtr = (ZKTextView*)findControlByID(ID_MAIN_mainDurationTextView);
+    mmainCurPosTextViewPtr = (ZKTextView*)findControlByID(ID_MAIN_mainCurPosTextView);
     mtimeTextViewPtr = (ZKTextView*)findControlByID(ID_MAIN_timeTextView);
     mweekTextViewPtr = (ZKTextView*)findControlByID(ID_MAIN_weekTextView);
     mdateTextViewPtr = (ZKTextView*)findControlByID(ID_MAIN_dateTextView);
@@ -225,7 +241,6 @@ void mainActivity::onCreate() {
     mTextView4Ptr = (ZKTextView*)findControlByID(ID_MAIN_TextView4);
 //    if(mappSlideWindowPtr!= NULL){
 //    }
-    mWindow2Ptr = (ZKWindow*)findControlByID(ID_MAIN_Window2);
     mTextView6Ptr = (ZKTextView*)findControlByID(ID_MAIN_TextView6);
     mWindow5Ptr = (ZKWindow*)findControlByID(ID_MAIN_Window5);
     mlinkTipsWindowPtr = (ZKWindow*)findControlByID(ID_MAIN_linkTipsWindow);

@@ -495,13 +495,13 @@ static void onEditTextChanged_PinEditText(const std::string &text) {
 
 static bool onButtonClick_queryMusicButton(ZKButton *pButton) {
     LOGD(" ButtonClick queryMusicButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     if (lk::is_connected()) {
     	mbtTipsWindowPtr->showWnd();
     	return false;
     }
-	if (bt::is_calling()) {
-		return false;
-	}
 //    uart::set_sound_channel(SOUND_CHANNEL_BT);
     audio::change_audio_type(E_AUDIO_TYPE_BT_MUSIC);
     bt::set_bt_mute(false, true);

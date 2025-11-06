@@ -106,25 +106,25 @@ static void _unregister_timer_fun(int id) {
 	mActivityPtr->unregisterUserTimer(id); // @suppress("无效参数")
 }
 
-// bool handle_main_page_back() {  // 页面返回处理函数
-//     if (mPageWindow1Ptr != NULL) {
-//         int currentPage = mPageWindow1Ptr->getCurrentPage();
-//         LOGD("Current page index: %d, _is_in_sub_pages: %s", currentPage, _is_in_sub_pages ? "true" : "false");
-
-//         if (_is_in_sub_pages || currentPage != 0) {
-// 			mPageWindow1Ptr->setCurrentPage(0);  // 如果当前在子页面（music/video/photoalbum），返回到第一页
-//             _current_page_index = 0;
-//             _is_in_sub_pages = false;
-//             LOGD("Back to main page (page 0)");
-//             return true; // 返回true表示已处理返回事件
-//         } else {
-//             // 如果当前在第一页，返回false让系统处理（退出当前activity）
-//             LOGD("At main page, let system handle back");
-//             return false; // 让系统处理，会调用 EASYUICONTEXT->goBack()
-//         }
-//     }
-//     return false; // 返回false表示未处理，让系统继续处理
-// }
+//bool handle_main_page_back() {  // 页面返回处理函数
+//    // if (mPageWindow1Ptr != NULL) {
+//    //     int currentPage = mPageWindow1Ptr->getCurrentPage();
+//    //     LOGD("Current page index: %d, _is_in_sub_pages: %s", currentPage, _is_in_sub_pages ? "true" : "false");
+//
+//    //     if (_is_in_sub_pages || currentPage != 0) {
+//	// 		mPageWindow1Ptr->setCurrentPage(0);  // 如果当前在子页面（music/video/photoalbum），返回到第一页
+//    //         _current_page_index = 0;
+//    //         _is_in_sub_pages = false;
+//    //         LOGD("Back to main page (page 0)");
+//    //         return true; // 返回true表示已处理返回事件
+//    //     } else {
+//    //         // 如果当前在第一页，返回false让系统处理（退出当前activity）
+//    //         LOGD("At main page, let system handle back");
+//    //         return false; // 让系统处理，会调用 EASYUICONTEXT->goBack()
+//    //     }
+//    // }
+//    return false; // 返回false表示未处理，让系统继续处理
+//}
 
 // 页面切换监听函数
 static void onPageChange(int page) {
@@ -202,142 +202,15 @@ static void _lylink_callback(LYLINKAPI_EVENT evt, int para0, void *para1) {
 	}
 }
 
-// **内存优化：优化背景资源清理函数**
-// static void cleanup_background_resources() {
-//     if (_background_resources_loaded) {
-//         LOGD("[main] Cleaning up background resources");
-
-//         if (mTextViewBgPtr) {
-//             mTextViewBgPtr->setBackgroundBmp(NULL);
-//         }
-//         if (mPageWindow1Ptr) {
-//             mPageWindow1Ptr->setBackgroundBmp(NULL);
-//         }
-
-//         _background_resources_loaded = false;
-//     }
-// }
-
-// static void set_back_pic() {
-// 	// **内存优化：避免重复加载背景资源**
-// 	if (_background_resources_loaded) {
-// 		return;
-// 	}
-
-// 	bitmap_t *bg_bmp = NULL;
-// 	bitmap_t *bg1_bmp = NULL;
-// 	BitmapHelper::loadBitmapFromFile(bg_bmp, CONFIGMANAGER->getResFilePath("/HomePage/carmain_home_wallpaper.jpg").c_str(), 3);
-// 	BitmapHelper::loadBitmapFromFile(bg1_bmp, CONFIGMANAGER->getResFilePath("/HomePage/car_home_wallpaper_first.jpg").c_str(), 3);
-
-// 	if (mTextViewBgPtr) {
-// 		mTextViewBgPtr->setBackgroundBmp(bg_bmp);
-// 	}
-// 	if (mPageWindow1Ptr) {
-// 		mPageWindow1Ptr->setBackgroundBmp(bg1_bmp);
-// 	}
-
-// 	_background_resources_loaded = true;
-// }
-
-
-// // **新增：倒车前窗口状态记录结构**
-// struct WindowState {
-//     bool window2_visible;
-//     bool window3_visible;
-//     bool window4_visible;
-// };
-
-// // **新增：添加窗口状态管理变量**
-// static WindowState _reverse_backup_window_state = {false, false, false};
-// static bool _has_backup_window_state = false;
-// static bool _is_transitioning_from_activity = false;  // 新增：标记是否从其他Activity过渡
-
-// void set_activity_transition_flag(bool flag) {
-//     _is_transitioning_from_activity = flag;
-//     LOGD("[main] Activity transition flag set to: %s", flag ? "true" : "false");
-// }
-
-// // **新增：记录当前窗口显示状态的函数**
-// static void backup_current_window_state() {
-//     if (mWindow2Ptr) {
-//         _reverse_backup_window_state.window2_visible = mWindow2Ptr->isVisible();
-//     }
-//     if (mWindow3Ptr) {
-//         _reverse_backup_window_state.window3_visible = mWindow3Ptr->isVisible();
-//     }
-//     if (mWindow4Ptr) {
-//         _reverse_backup_window_state.window4_visible = mWindow4Ptr->isVisible();
-//     }
-//     _has_backup_window_state = true;
-
-//     LOGD("[main] Backup window state - Window2: %s, Window3: %s, Window4: %s",
-//          _reverse_backup_window_state.window2_visible ? "visible" : "hidden",
-//          _reverse_backup_window_state.window3_visible ? "visible" : "hidden",
-//          _reverse_backup_window_state.window4_visible ? "visible" : "hidden");
-// }
-
-// // **新增：隐藏所有窗口的函数**
-// static void hide_all_windows() {
-//     LOGD("[main] Hiding all windows before reverse exit");
-//     if (mWindow2Ptr) {
-//         mWindow2Ptr->hideWnd();
-//     }
-//     if (mWindow3Ptr) {
-//         mWindow3Ptr->hideWnd();
-//     }
-//     if (mWindow4Ptr) {
-//         mWindow4Ptr->hideWnd();
-//     }
-// }
-
-// // **新增：恢复倒车前窗口状态的函数**
-// static void restore_backup_window_state() {
-//     if (!_has_backup_window_state) {
-//         LOGD("[main] No backup window state to restore");
-//         return;
-//     }
-
-//     LOGD("[main] Restoring backup window state - Window2: %s, Window3: %s, Window4: %s",
-//          _reverse_backup_window_state.window2_visible ? "show" : "keep hidden",
-//          _reverse_backup_window_state.window3_visible ? "show" : "keep hidden",
-//          _reverse_backup_window_state.window4_visible ? "show" : "keep hidden");
-
-//     if (_reverse_backup_window_state.window2_visible && mWindow2Ptr) {
-//         mWindow2Ptr->showWnd();
-//     }
-//     if (_reverse_backup_window_state.window3_visible && mWindow3Ptr) {
-//         mWindow3Ptr->showWnd();
-//     }
-//     if (_reverse_backup_window_state.window4_visible && mWindow4Ptr) {
-//         mWindow4Ptr->showWnd();
-//     }
-
-//     // 清除备份状态
-//     _has_backup_window_state = false;
-// }
-
-// **修改：更新倒车状态回调函数**
 static void _reverse_status_cb(int status) {
-    LOGD("reverse status %d\n", status);
-    base::runInUiThreadUniqueDelayed("rear_view_detection", [](){
-        int status = sys::reverse_does_enter_status();
-        LOGD("[main] reverse_status %d\n", status);
-        if (status == REVERSE_STATUS_ENTER) {
-            // LOGD("[main] Entering reverse mode - pausing UI updates and cleaning resources");
-            // _is_in_reverse_mode = true;
-            // _is_ui_update_paused = true;
-            // _is_exiting_reverse = false;  // 进入倒车时清除退出标记
-
-            // // 清理背景资源以释放内存
-            // cleanup_background_resources();
-
-            EASYUICONTEXT->openActivity("reverseActivity");
-        } else {
-            // LOGD("[main] Exiting reverse mode - will manage windows and resume UI updates after delay");
-            // _is_in_reverse_mode = false;
-            // _is_exiting_reverse = true;   // 标记正在从倒车模式退出
-
-            EASYUICONTEXT->closeActivity("reverseActivity");
+	LOGD("reverse status %d\n", status);
+	base::runInUiThreadUniqueDelayed("rear_view_detection", [](){
+		int status = sys::reverse_does_enter_status();
+		LOGD("[main] reverse_status %d\n", status);
+		if (status == REVERSE_STATUS_ENTER) {
+			EASYUICONTEXT->openActivity("reverseActivity");
+		} else {
+			EASYUICONTEXT->closeActivity("reverseActivity");
 			if (_s_need_reopen_linkview) {
 				_s_need_reopen_linkview = false;
 				if (lk::is_connected()) {
@@ -349,60 +222,29 @@ static void _reverse_status_cb(int status) {
 	}, 500);
 }
 
-
-//// **内存优化：修改倒车状态回调函数**
-//static void _reverse_status_cb(int status) {
-//    LOGD("reverse status %d\n", status);
-//    base::runInUiThreadUniqueDelayed("rear_view_detection", [](){
-//        int status = sys::reverse_does_enter_status();
-//        LOGD("[main] reverse_status %d\n", status);
-//        if (status == REVERSE_STATUS_ENTER) {
-//            LOGD("[main] Entering reverse mode - pausing UI updates and cleaning resources");
-//            _is_in_reverse_mode = true;
-//            _is_ui_update_paused = true;
-//            _is_exiting_reverse = false;  // 进入倒车时清除退出标记
-//
-//            // 暂停音乐进度更新定时器
-//            _unregister_timer_fun(1);
-//
-//            // 清理背景资源以释放内存
-//            cleanup_background_resources();
-//
-//            EASYUICONTEXT->openActivity("reverseActivity");
-//        } else {
-//            LOGD("[main] Exiting reverse mode - will resume UI updates after delay");
-//            _is_in_reverse_mode = false;
-//            _is_exiting_reverse = true;   // 标记正在从倒车模式退出
-//
-//            EASYUICONTEXT->closeActivity("reverseActivity");
-//
-//            // 延迟恢复UI更新，避免内存峰值冲突
-//            base::runInUiThreadUniqueDelayed("resume_ui_updates", [](){
-//                _is_ui_update_paused = false;
-//                // 重新启动定时器
-//                _register_timer_fun(1, 20);
-//
-//                // 倒车结束后延迟设置背景图片
-//                if (_is_exiting_reverse) {
-//                    set_back_pic();
-//                    _is_exiting_reverse = false;  // 重置退出标记
-//                }
-//
-//                LOGD("[main] UI updates resumed after reverse mode, background set");
-//            }, 20); // 延迟1.5秒恢复
-//
-//            if (_s_need_reopen_linkview) {
-//                _s_need_reopen_linkview = false;
-//                if (lk::is_connected()) {
-//                    EASYUICONTEXT->openActivity("lylinkviewActivity");
-//                }
-//            }
-//        }
-//    }, 20);
+//static void parser() {
+//	std::string cur_play_file = media::music_get_current_play_file();
+//	id3_info_t info;
+//	memset(&info, 0, sizeof(id3_info_t));
+//	bool isTrue = media::parse_id3_info(cur_play_file.c_str(), &info);
+//	if (isTrue && strcmp(info.title, "") != 0) {
+//		mtitleTextViewPtr->setText(info.title);
+//	} else if(isTrue && strcmp(fy::files::get_file_name(cur_play_file), "") != 0) {
+//		mtitleTextViewPtr->setText(fy::files::get_file_name(cur_play_file));
+//	}else{
+//		mtitleTextViewPtr->setTextTr("Unknown");
+//	}
+//	if (isTrue) {
+//		(strcmp(info.artist, "") == 0) ? martistTextViewPtr->setTextTr("Unknown") : martistTextViewPtr->setText(info.artist);
+//	} else {
+//		martistTextViewPtr->setTextTr("Unknown");
+//	}
+//	isTrue = media::parse_id3_pic(cur_play_file.c_str(), "/tmp/music.jpg");
+//	mmusicPicTextViewPtr->setBackgroundPic(NULL);
+//	mmusicPicTextViewPtr->setBackgroundPic(isTrue ? "/tmp/music.jpg" : CONFIGMANAGER->getResFilePath("/HomePage/icon_media_cover_n.png").c_str());
+//	martistTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
 //}
 
-
-// **内存优化：优化音乐信息解析（增加缓存机制）**
 static void parser() {
 	std::string cur_play_file = media::music_get_current_play_file();
 
@@ -453,15 +295,85 @@ static void parser() {
 
 	if (martistTextViewPtr) {
 		if (_cached_artist == "Unknown") {
-			martistTextViewPtr->setTextTr("Unknown");
+		martistTextViewPtr->setTextTr("Unknown");
 		} else {
 			martistTextViewPtr->setText(_cached_artist);
-		}
-		martistTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
 	}
 
-	_is_music_info_cached = true;
+	// isTrue = media::parse_id3_pic(cur_play_file.c_str(), "/tmp/music.jpg");
+	// mmusicPicTextViewPtr->setBackgroundPic(NULL);
+	// mmusicPicTextViewPtr->setBackgroundPic(isTrue ? "/tmp/music.jpg" : CONFIGMANAGER->getResFilePath("/HomePage/icon_media_cover_n.png").c_str());
+	martistTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
+}
 
+	_is_music_info_cached = true;
+}
+
+// **内存优化：优化主界面音乐时间更新函数**
+static void update_main_music_time() {
+    int curPos = -1;
+    int maxPos = -1;
+
+    if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_MUSIC) {
+        if (media::music_get_play_index() != -1) {
+            curPos = media::music_get_current_position() / 1000;
+            maxPos = media::music_get_duration() / 1000;
+        }
+    } else if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_BT_MUSIC) {
+        bt_music_t music_info = bt::get_music_info();
+        curPos = music_info.curpos;
+        maxPos = music_info.duration;
+
+        // **关键修改：如果curPos为-1但之前有有效值，保留之前的值**
+        static int last_valid_curPos = -1;
+        static int last_valid_maxPos = -1;
+
+        if (curPos >= 0) {
+            last_valid_curPos = curPos;
+        } else if (last_valid_curPos >= 0) {
+            // 暂停时保留上次的进度
+            curPos = last_valid_curPos;
+        }
+
+        if (maxPos >= 0) {
+            last_valid_maxPos = maxPos;
+        } else if (last_valid_maxPos >= 0) {
+            maxPos = last_valid_maxPos;
+        }
+    }
+
+    static char last_cur_time[10] = "";
+    static char last_max_time[10] = "";
+
+    // 更新当前位置显示
+    if (curPos >= 0) {
+        if (maxPos > 0 && curPos > maxPos) {
+            curPos = maxPos;
+        }
+
+        char timeStr[10];
+        snprintf(timeStr, sizeof(timeStr), "%02d:%02d", curPos / 60, curPos % 60);
+
+        if (strcmp(timeStr, last_cur_time) != 0) {
+            strcpy(last_cur_time, timeStr);
+            if (mmainCurPosTextViewPtr) {
+                mmainCurPosTextViewPtr->setText(timeStr);
+            }
+        }
+    }
+
+    // 更新总时长显示
+    if (maxPos >= 0) {
+        char timeStr[10];
+        snprintf(timeStr, sizeof(timeStr), "%02d:%02d", maxPos / 60, maxPos % 60);
+
+        if (strcmp(timeStr, last_max_time) != 0) {
+            strcpy(last_max_time, timeStr);
+            if (mmainDurationTextViewPtr) {
+                mmainDurationTextViewPtr->setText(timeStr);
+            }
+        }
+    }
 }
 
 static void _update_music_info() {
@@ -486,10 +398,21 @@ static void _bt_music_cb(bt_music_state_e state) {
 		mtitleTextViewPtr->setTextColor(0xFFFFFFFF);
 		mButtonPlayPtr->setSelected(true);
 		sys::setting::set_music_play_dev(E_AUDIO_TYPE_BT_MUSIC);
+
+		// 同步更新主界面蓝牙音乐时间显示
+		update_main_music_time();
 	} else {
 		mtitleTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
 		mtitleTextViewPtr->setTextColor(0xFFFFFFFF);
 		mButtonPlayPtr->setSelected(false);
+
+		// 重置主界面音乐时间显示
+		if (mmainCurPosTextViewPtr) {
+//			mmainCurPosTextViewPtr->setText("00:00");
+		}
+		if (mmainDurationTextViewPtr) {
+//			mmainDurationTextViewPtr->setText("00:00");
+		}
 	}
 }
 
@@ -503,6 +426,9 @@ static void _music_play_status_cb(music_play_status_e status) {
 		mtitleTextViewPtr->setTextColor(0xFFFFFFFF);
 		mPlayProgressSeekbarPtr->setMax(media::music_get_duration() / 1000);
 		mPlayProgressSeekbarPtr->setProgress(0);
+
+		// 同步更新主界面音乐时间显示
+		update_main_music_time();
 		break;
 	case E_MUSIC_PLAY_STATUS_RESUME:     	// 恢复播放
 		parser();
@@ -511,6 +437,9 @@ static void _music_play_status_cb(music_play_status_e status) {
 		mButtonPlayPtr->setSelected(true);
 		mtitleTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
 		mtitleTextViewPtr->setTextColor(0xFFFFFFFF);
+
+		// 同步更新主界面音乐时间显示
+		update_main_music_time();
 		break;
 	case E_MUSIC_PLAY_STATUS_STOP:       	// 停止播放
 		mPlayProgressSeekbarPtr->setMax(media::music_get_duration() / 1000);
@@ -525,6 +454,14 @@ static void _music_play_status_cb(music_play_status_e status) {
 		_cached_title.clear();
 		_cached_artist.clear();
 		_last_play_file.clear();
+
+		// 重置主界面音乐时间显示
+		if (mmainCurPosTextViewPtr) {
+			mmainCurPosTextViewPtr->setText("00:00");
+		}
+		if (mmainDurationTextViewPtr) {
+			mmainDurationTextViewPtr->setText("00:00");
+		}
 		break;
 	case E_MUSIC_PLAY_STATUS_PAUSE:      	// 暂停播放
 		mtitleTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_NONE);
@@ -636,7 +573,6 @@ static void set_back_pic() {
 	mTextViewBgPtr->setBackgroundBmp(bg_bmp);
 }
 
-
 static void _preload_resources() {
 	const char *pic_tab[] = {
 		"/res/font/sanswithfz_jp_it_pt.ttf",
@@ -678,7 +614,7 @@ static void _preload_resources() {
  * 注意：id不能重复
  */
 static S_ACTIVITY_TIMEER REGISTER_ACTIVITY_TIMER_TAB[] = {
-	{0,  1000}, //定时器id=0, 时间间隔1秒
+//	{0,  1000}, //定时器id=0, 时间间隔1秒
 	{1,  1000},
 	{QUERY_LINK_AUTH_TIMER, 6000},
 	{SWITCH_ADB_TIMER, 1000}, // 延迟打开ADB
@@ -689,13 +625,11 @@ static S_ACTIVITY_TIMEER REGISTER_ACTIVITY_TIMER_TAB[] = {
  */
 static void onUI_init() {
     //Tips :添加 UI初始化的显示代码到这里,如:mText1Ptr->setText("123");
-    // f133-B 文件系统加载慢，导致上电第一次滑动ui很慢，提前cach文件
+	// f133-B 文件系统加载慢，导致上电第一次滑动ui很慢，提前cach文件
 //	system("cp /res/font/sans.ttf /dev/null");
-    _preload_resources();
-    ctrl_UI_init();
-	LOGD("[main] onUI_init");
+	_preload_resources();
+	ctrl_UI_init();
 
-	
     // **内存优化：初始化状态变量**
     _is_in_reverse_mode = false;
     _is_ui_update_paused = false;
@@ -706,65 +640,60 @@ static void onUI_init() {
     _cached_artist.clear();
     _last_play_file.clear();
 
-    // 系统设置初始化
-    sys::setting::init();
-    // 打开温控线程
-    sys::hw::init();
+	// 系统设置初始化
+	sys::setting::init();
+	// 打开温控线程
+	sys::hw::init();
 
-    // 串口初始化
-    uart::init();
-    // 上电mute
-    uart::set_amplifier_mute(0);
+	// 串口初始化
+	uart::init();
+	// 上电mute
+	uart::set_amplifier_mute(0);
 
-    // 蓝牙初始化
-    bt::init();
+	// 蓝牙初始化
+	bt::init();
 	mActivityPtr->registerUserTimer(BT_MUSIC_ID3, 0);
 
-    // 网络初始化
-    net::init();
+	// 网络初始化
+	net::init();
 
-    // 媒体初始化
-    media::init();
-    media::music_add_play_status_cb(_music_play_status_cb);
+	// 媒体初始化
+	media::init();
+	media::music_add_play_status_cb(_music_play_status_cb);
 
-    // 启动手机互联
-    lk::add_lylink_callback(_lylink_callback);
-    lk::start_lylink();
+	// 启动手机互联
+	lk::add_lylink_callback(_lylink_callback);
+	lk::start_lylink();
 
-	LOGD("[main] onui_INIT_lylink_callback 2");
+	app::attach_timer(_register_timer_fun, _unregister_timer_fun);
 
-    app::attach_timer(_register_timer_fun, _unregister_timer_fun);
+	// 启动倒车检测
+	sys::reverse_add_status_cb(_reverse_status_cb);
+	sys::reverse_detect_start();
 
-    // 启动倒车检测
-    sys::reverse_add_status_cb(_reverse_status_cb);
-    sys::reverse_detect_start();
+	_bt_add_cb();
+	bt::query_state();
 
-    _bt_add_cb();
-    bt::query_state();
-
-	LOGD("[main] onui_INIT 3");
-
-    media::music_add_play_status_cb(_music_play_status_cb);
-    mTextView1Ptr->setTouchPass(true);
-    martistTextViewPtr->setTouchPass(true);
+	media::music_add_play_status_cb(_music_play_status_cb);
+	mTextView1Ptr->setTouchPass(true);
+	martistTextViewPtr->setTouchPass(true);
 //	mappSlideWindowPtr->setSlidePageChangeListener(&_s_app_slide_page_change_listener);
-    // mStatusRadioGroupPtr->setCheckedID(ID_MAIN_RadioButton0);
-    // mpage3RadioGroupPtr->setCheckedID(ID_MAIN_RadioButton3);
-    if(bt::is_calling()){
-        bt::call_vol(audio::get_lylink_call_vol());
-    }
+	// mStatusRadioGroupPtr->setCheckedID(ID_MAIN_RadioButton0);
+	// mpage3RadioGroupPtr->setCheckedID(ID_MAIN_RadioButton3);
+	if(bt::is_calling()){
+		bt::call_vol(audio::get_lylink_call_vol());
+	}
 
-    base::UiHandler::implementTimerRegistration([]() {
-        mActivityPtr->registerUserTimer(base::TIMER_UI_HANDLER, 0); // @suppress("无效参数")
-    });
+	base::UiHandler::implementTimerRegistration([]() {
+		mActivityPtr->registerUserTimer(base::TIMER_UI_HANDLER, 0); // @suppress("无效参数")
+	});
 
-	LOGD("[main] onui_INIT 4");
+	// // 注册页面切换监听器
+	// if (mPageWindow1Ptr != NULL) {
+	// 	mPageWindow1Ptr->setPageChangeListener(&_s_page_change_listener);
+	// }
 
-    // // 注册页面切换监听器
-    // if (mPageWindow1Ptr != NULL) {
-    //     mPageWindow1Ptr->setPageChangeListener(&_s_page_change_listener);
-    // }
-
+//	sys::change_usb_mode(E_USB_MODE_DEVICE);
 
 }
 
@@ -781,61 +710,53 @@ static void onUI_intent(const Intent *intentPtr) {
  * 当界面显示时触发
  */
 static void onUI_show() {
-    mode::set_switch_mode(E_SWITCH_MODE_NULL);
-
+	mode::set_switch_mode(E_SWITCH_MODE_NULL);
+    LOGD("[main] Transitioning setup gannina");
     // **内存优化：重置状态**
     _is_ui_update_paused = false;
     _is_in_reverse_mode = false;
 
-    int curPos = -1;
-
-    // // **新增：检查是否从其他Activity过渡回来**
-    // if (_is_transitioning_from_activity) {
-    //     LOGD("[main] Transitioning from activity - delaying background setup");
-
-    //     // 先隐藏窗口
-    //     backup_current_window_state();
-    //     hide_all_windows();
-
-    //     // 延迟设置背景和恢复窗口
-    //     base::runInUiThreadUniqueDelayed("activity_transition_setup", [](){
-    //         set_back_pic();
-    //         restore_backup_window_state();
-    //         _is_transitioning_from_activity = false;
-    //         LOGD("[main] Activity transition complete, background and windows restored");
-    //     }, 20);
-    // } else if (!_is_in_reverse_mode && !_is_exiting_reverse) {
-    //     // 正常情况下直接设置背景图片
-    //     set_back_pic();
-    // }
-	set_back_pic();
-	LOGD("[main] onui_SHOW 1");
+	int curPos = -1;
+//	mDigitalClock2Ptr->setVisible(true);
+    set_back_pic();
 	if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_BT_MUSIC) {
-        _update_music_info();
-        _update_music_progress();
-        if (bt::music_is_playing()) {
-            mButtonPlayPtr->setSelected(true);
-        }
-    } else if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_MUSIC) {
-        parser();
-        if (media::music_is_playing()) {
-            mButtonPlayPtr->setSelected(true);
-            curPos = media::music_get_current_position() / 1000;
-            mPlayProgressSeekbarPtr->setMax(media::music_get_duration() / 1000);
-            mtitleTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
-            mtitleTextViewPtr->setTextColor(0xFFFFFFFF);
-        }
-    } else {
-    }
+		_update_music_info();
+		_update_music_progress();
+		if (bt::music_is_playing()) {
+			mButtonPlayPtr->setSelected(true);
+		}
+		// 初始化蓝牙音乐时间显示
+		update_main_music_time();
+	} else if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_MUSIC) {
+		parser();
+		if (media::music_is_playing()) {
+			mButtonPlayPtr->setSelected(true);
+			curPos = media::music_get_current_position() / 1000;
+			mPlayProgressSeekbarPtr->setMax(media::music_get_duration() / 1000);
+			mtitleTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
+			mtitleTextViewPtr->setTextColor(0xFFFFFFFF);
+		}
+		// 初始化本地音乐时间显示
+		update_main_music_time();
+	} else {
+		// 没有音乐播放时重置时间显示
+		if (mmainCurPosTextViewPtr) {
+			mmainCurPosTextViewPtr->setText("00:00");
+		}
+		if (mmainDurationTextViewPtr) {
+			mmainDurationTextViewPtr->setText("00:00");
+		}
+	}
     if (curPos >= 0) {
-        mPlayProgressSeekbarPtr->setProgress(curPos);
+    	mPlayProgressSeekbarPtr->setProgress(curPos);
     }
-    if (!app::is_show_topbar()) {
-        sys::setting::set_reverse_topbar_show(true);
-        app::show_topbar();
-    }
-    init_default_language();
-	LOGD("[main] onui_SHOW 2");
+	if (!app::is_show_topbar()) {
+		sys::setting::set_reverse_topbar_show(true);
+		app::show_topbar();
+	}
+	// 添加：在系统初始化早期设置默认语言为英文
+	init_default_language();
+	mmusictextPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
 
 }
 
@@ -866,7 +787,6 @@ static void onUI_quit() {
 //	mappSlideWindowPtr->setSlidePageChangeListener(NULL);
 
 	mTextViewBgPtr->setBackgroundBmp(NULL);
-
 	_is_music_info_cached = false;
 	_cached_title.clear();
 	_cached_artist.clear();
@@ -906,7 +826,7 @@ static bool onUI_Timer(int id) {
 		unsigned long freeram = 0;
 		bool ret = _show_sys_info(&freeram);
 		if(ret) {
-			LOGD("-----------Current MemFree: %ldKBs---------------", freeram >> 10);
+			LOGD("-----------Current MemFree: %ldKB---------------", freeram >> 10);
 		} else {
 			LOGD("-----------get MemFree info fail----------------");
 		}
@@ -922,7 +842,12 @@ static bool onUI_Timer(int id) {
             	mPlayProgressSeekbarPtr->setProgress(curPos);
             }
         }
-		sys_time_(*TimeHelper::getDateTime());
+
+        // 更新主界面音乐时间显示
+        update_main_music_time();
+
+        // **修改位置2: 在定时器中添加时间更新调用 (新增)**
+        sys_time_(*TimeHelper::getDateTime());
 	}
 		break;
 	case QUERY_LINK_AUTH_TIMER:		// 查询互联授权状态
@@ -947,7 +872,7 @@ static bool onUI_Timer(int id) {
 	case BT_MUSIC_ID3:
 		if (bt::music_is_playing()) {
 			bt::query_music_info();
-		}
+	}
 		return false;
 	case MUSIC_ERROR_TIMER:
 		media::music_next(true);
@@ -991,11 +916,6 @@ static bool onButtonClick_NextButton(ZKButton *pButton) {
 		mlinkTipsWindowPtr->showWnd();
 		return false;
 	}
-    if (bt::is_calling()) {
-        LOGD("[main] Cannot play music during Bluetooth call !!!\n");
-        return false;
-    }
-
 	if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_MUSIC) {
 	    media::music_next(true);
 	} else if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_BT_MUSIC) {
@@ -1011,10 +931,6 @@ static bool onButtonClick_ButtonPlay(ZKButton *pButton) {
 		mlinkTipsWindowPtr->showWnd();
 		return false;
 	}
-    if (bt::is_calling()) {
-        LOGD("[main] Cannot play music during Bluetooth call !!!\n");
-        return false;
-    }
 
 	if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_MUSIC) {
 	    if (media::music_get_play_index() == -1) {
@@ -1036,10 +952,6 @@ static bool onButtonClick_PrevButton(ZKButton *pButton) {
 		mlinkTipsWindowPtr->showWnd();
 		return false;
 	}
-    if (bt::is_calling()) {
-        LOGD("[main] Cannot play music during Bluetooth call !!!\n");
-        return false;
-    }
 	if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_MUSIC) {
 	    media::music_prev(true);
 	} else if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_BT_MUSIC) {
@@ -1065,11 +977,11 @@ static bool onButtonClick_ToMusic(ZKButton *pButton) {
 		return false;
 	}
 
-	if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_MUSIC) {
-	    EASYUICONTEXT->openActivity("musicActivity");
-	} else if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_BT_MUSIC) {
-	    EASYUICONTEXT->openActivity("btMusicActivity");
-	}
+//	if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_MUSIC) {
+//	    EASYUICONTEXT->openActivity("musicActivity");
+//	} else if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_BT_MUSIC) {
+//	    EASYUICONTEXT->openActivity("btMusicActivity");
+//	}
     return false;
 }
 
@@ -1156,15 +1068,15 @@ static void open_link_activity(link_mode_e mode) {
 		return;
 	}
 
-//	if (mode == E_LINK_MODE_AIRPLAY || mode == E_LINK_MODE_LYLINK || mode ==E_LINK_MODE_MIRACAST) {
-//		if (bt::is_on()) {
-//			bt::power_off();
-//		}
-//	} else {
-//		if (!bt::is_on()) {
-//			bt::power_on();
-//		}
-//	}
+	if (mode == E_LINK_MODE_AIRPLAY || mode == E_LINK_MODE_LYLINK || mode ==E_LINK_MODE_MIRACAST) {
+		if (bt::is_on()) {
+			bt::power_off();
+		}
+	} else {
+		if (!bt::is_on()) {
+			bt::power_on();
+		}
+	}
 
 	open_linkhelp_activity(mode);
 //	_change_link_app(mode);
@@ -1187,7 +1099,83 @@ static bool onButtonClick_Button2(ZKButton *pButton) {
 static void onCheckedChanged_StatusRadioGroup(ZKRadioGroup* pRadioGroup, int checkedID) {
     LOGD(" RadioGroup StatusRadioGroup checked %d", checkedID);
 }
-
+//static void onSlideItemClick_appSlideWindow(ZKSlideWindow *pSlideWindow, int index) {
+//    //LOGD(" onSlideItemClick_ appSlideWindow %d !!!\n", index);
+//	switch(index) {
+//	case 0:
+//	    LOGD(" ButtonClick CPButton !!!\n");
+//	    open_link_activity(E_LINK_MODE_CARPLAY);
+//		break;
+//	case 1:
+//		LOGD(" ButtonClick AAButton !!!\n");
+//		open_link_activity(E_LINK_MODE_ANDROIDAUTO);
+//		break;
+//	case 2:
+//	    LOGD(" ButtonClick APButton !!!\n");
+//	    open_link_activity(E_LINK_MODE_AIRPLAY);
+//    	break;
+//	case 3:
+//	    LOGD(" ButtonClick ACButton !!!\n");
+//	    open_link_activity(E_LINK_MODE_LYLINK);
+// 		break;
+//	case 4:
+//	    LOGD(" ButtonClick MCButton !!!\n");
+//	    open_link_activity(E_LINK_MODE_MIRACAST);
+//		break;
+//	case 5:
+//	    LOGD(" ButtonClick BtMusicButton !!!\n");
+//		if (lk::is_connected()) {
+//			mlinkTipsWindowPtr->showWnd();
+//			break;
+//		}
+//	    EASYUICONTEXT->openActivity("btsettingActivity");
+// 		break;
+//	case 6:  {
+//	    LOGD(" ButtonClick MusicButton !!!\n");
+//		if (lk::is_connected()) {
+//			mlinkTipsWindowPtr->showWnd();
+//			break;
+//		}
+//	    EASYUICONTEXT->openActivity("musicActivity");
+//	}
+//		break;
+//	case 7:{
+//	    LOGD(" ButtonClick VideoButton !!!\n");
+//		if (lk::is_connected()) {
+//			mlinkTipsWindowPtr->showWnd();
+//			break;
+//		}
+//	    EASYUICONTEXT->openActivity("videoActivity");
+//	}
+//		break;
+//	case 8: {
+//		LOGD(" ButtonClick PhotoAlbum !!!\n");
+//		if (lk::is_connected()) {
+//			mlinkTipsWindowPtr->showWnd();
+//			break;
+//		}
+//		EASYUICONTEXT->openActivity("PhotoAlbumActivity");
+//	}
+//		break;
+//	case 9:
+//	    LOGD(" ButtonClick setting !!!\n");
+//	    EASYUICONTEXT->openActivity("setshowActivity");
+//		break;
+////	case 10:
+////	    LOGD(" ButtonClick FM !!!\n");
+////	    EASYUICONTEXT->openActivity("FMemitActivity");
+////		break;
+////	case 11:
+////		LOGD(" ButtonClick Tire !!!\n");
+////		EASYUICONTEXT->openActivity("tirePressureActivity");
+////		break;
+////	case 12:
+////	    LOGD(" ButtonClick CLButton !!!\n");
+////	    open_link_activity(E_LINK_MODE_CARLIFE);
+////		break;
+//	default: break;
+//	}
+//}
 static void onProgressChanged_PlayVolSeekBar(ZKSeekBar *pSeekBar, int progress) {
     //LOGD(" ProgressChanged PlayVolSeekBar %d !!!\n", progress);
 }
@@ -1197,6 +1185,7 @@ static bool onButtonClick_button_apps(ZKButton *pButton) {
 }
 static bool onButtonClick_appsButton(ZKButton *pButton) {
     LOGD(" ButtonClick appsButton !!!\n");
+    // mPageWindow1Ptr->turnToNextPage(false);
     EASYUICONTEXT->openActivity("main2Activity");
     return false;
 }
@@ -1233,13 +1222,6 @@ static bool onButtonClick_btButton(ZKButton *pButton) {
         mlinkTipsWindowPtr->showWnd();
         return false;
     }
-	// 进入蓝牙模式禁止与互联有交互，避免出现数据量庞大蓝牙处理不及时导致异常
-	if (sys::setting::get_link_mode() != E_LINK_MODE_BLUEMUSIC) {
-		sys::setting::set_link_mode(E_LINK_MODE_BLUEMUSIC);
-		net::change_mode(E_NET_MODE_AP);
-		DELAY(10);
-		lk::restart_lylink();
-	}
     EASYUICONTEXT->openActivity("btsettingActivity");
     return false;
 }
@@ -1317,14 +1299,6 @@ static bool onButtonClick_bluetoothPage2Button(ZKButton *pButton) {
 		mlinkTipsWindowPtr->showWnd();
 		return false;
 	}
-	// 进入蓝牙模式禁止与互联有交互，避免出现数据量庞大蓝牙处理不及时导致异常
-	if (sys::setting::get_link_mode() != E_LINK_MODE_BLUEMUSIC) {
-		sys::setting::set_link_mode(E_LINK_MODE_BLUEMUSIC);
-		net::change_mode(E_NET_MODE_AP);
-		DELAY(10);
-		lk::restart_lylink();
-	}
-
 	EASYUICONTEXT->openActivity("btsettingActivity");
     return false;
 }

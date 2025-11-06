@@ -28,16 +28,17 @@
 #include "window/ZKSlideWindow.h"
 
 /*TAG:Macro宏ID*/
-#define ID_MAIN2_TextView6    50013
-#define ID_MAIN2_Window5    110011
-#define ID_MAIN2_linkTipsWindow    110010
 #define ID_MAIN2_TextView3    50006
 #define ID_MAIN2_Window1    110005
 #define ID_MAIN2_btTipsWindow    110004
+#define ID_MAIN2_TextView6    50013
+#define ID_MAIN2_Window5    110011
+#define ID_MAIN2_linkTipsWindow    110010
 #define ID_MAIN2_audiooutputButton    20010
 #define ID_MAIN2_RadioButton3    22004
 #define ID_MAIN2_RadioButton2    22003
 #define ID_MAIN2_page3RadioGroup    94002
+#define ID_MAIN2_TextView7    50012
 #define ID_MAIN2_Window4    110003
 #define ID_MAIN2_settingPage2Button    20020
 #define ID_MAIN2_albumPage2Button    20019
@@ -52,6 +53,7 @@
 #define ID_MAIN2_RadioButton1    22002
 #define ID_MAIN2_RadioButton0    22001
 #define ID_MAIN2_StatusRadioGroup    94001
+#define ID_MAIN2_TextView5    50008
 #define ID_MAIN2_Window3    110002
 #define ID_MAIN2_PageWindow1    31001
 /*TAG:Macro宏ID END*/

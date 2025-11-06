@@ -79,7 +79,13 @@ static void _link_view_show(const LYLINKAPI_VIDEO_PARAM *param) {
 			std::swap(vw, vh);
 		}
 		break;
-
+//	case LINK_TYPE_WIFICP: {
+//		vw = 1024
+//		if ((rot == 90) || (rot == 270)) {
+//			std::swap(vw, vh);
+//		}
+//	}
+//		break;
 	default:
 		if ((rot == 90) || (rot == 270)) {
 			std::swap(vw, vh);
@@ -282,9 +288,17 @@ static void onUI_hide() {
  * 当界面完全退出时触发
  */
 static void onUI_quit() {
-	DELAY(100);
+	// DELAY(100);
 	_bt_remove_cb();
 	mVideoView1Ptr->setTouchListener(NULL);
+
+//	mActivityPtr->registerUserTimer(STOP_TIMER, 900); // 没起到作用这里
+
+    // 添加：强制停止CarPlay连接尝试
+//    if (lk::get_lylink_type() == LINK_TYPE_WIFICP) {
+//    	lylinkapi_cmd(LYLINK_DISCONNECT_CARPLAY);
+//        DELAY(100); // 等待断开完成
+//    }
 
 	_link_stop();
 }
@@ -312,10 +326,10 @@ static bool onUI_Timer(int id){
 		_link_start();
 		// 只执行一次，停掉该定时器
 		return false;
-	// case STOP_TIMER:
-	// 	_link_stop();
-	// 	// 只执行一次，停掉该定时器
-	// 	return false;
+	case STOP_TIMER:
+		_link_stop();
+		// 只执行一次，停掉该定时器
+		return false;
 	default:
 		break;
 	}
