@@ -721,6 +721,7 @@ static void _lylink_callback(LYLINKAPI_EVENT evt, int para0, void *para1) {
 		}
 //		_video_player_deinit();
 		_clear_video_info();
+
 		break;
 //	case LYLINK_PHONE_CONNECT:
 //		if (((para0 == LINK_TYPE_WIFICP) || (para0 == LINK_TYPE_WIFIAUTO)) && (net::get_mode() == E_NET_MODE_AP)) {
@@ -820,8 +821,17 @@ static bool _start_link() {
 
 
 	LYLINKAPI_PARAM params = { 0 };
-	params.width = LINK_VIEW_WIDTH;
-	params.height = LINK_VIEW_HEIGHT;
+	if (sys::setting::get_link_mode() == E_LINK_MODE_AIRPLAY) {
+		params.width = 640;
+		params.height = 480;
+//	}
+//	else if (sys::setting::get_link_mode() == E_LINK_MODE_CARPLAY) {
+//		params.width = 800;
+//		params.height = 480;
+	} else {
+		params.width = LINK_VIEW_WIDTH;
+		params.height = LINK_VIEW_HEIGHT;
+	}
 	params.pos = DrivingPosition_Left;
 	params.mode = MIX_MODE ? LYLINK_START_ASYNC_NODEC : LYLINK_START_ASYNC_NOMIX;
 	params.callback = _lylink_callback;
