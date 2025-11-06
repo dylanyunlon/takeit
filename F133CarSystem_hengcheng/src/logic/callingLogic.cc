@@ -38,6 +38,7 @@
 #include "mode_observer.h"
 #include "media/audio_context.h"
 #include "media/music_player.h"
+// #include <base/ui_handler.h>
 
 #define CALL_TIMER		9
 
@@ -119,8 +120,11 @@ static void _bt_call_cb(bt_call_state_e state) {
 	}
     minWindowPtr->setVisible(state != E_BT_CALL_STATE_TALKING);
 	moutWindowPtr->setVisible(state != E_BT_CALL_STATE_TALKING);
-	mcommunicateWindowPtr->setVisible(state == E_BT_CALL_STATE_TALKING);
-	mcallTimeTextViewPtr->setVisible(state == E_BT_CALL_STATE_TALKING);
+    // base::runInUiThreadUniqueDelayed("outcomewindow_wait_load_thread",[state](){
+    	mcommunicateWindowPtr->setVisible(state == E_BT_CALL_STATE_TALKING);
+    	mcallTimeTextViewPtr->setVisible(state == E_BT_CALL_STATE_TALKING);
+    // }, 100);
+
 }
 
 static void _bt_add_cb() {
@@ -180,8 +184,11 @@ static void onUI_init(){
     bt_call_state_e call_state = bt::get_call_state();
     minWindowPtr->setVisible(call_state == E_BT_CALL_STATE_INCOMING);
     moutWindowPtr->setVisible(call_state == E_BT_CALL_STATE_OUTGOING);
-    mcommunicateWindowPtr->setVisible(call_state == E_BT_CALL_STATE_TALKING);
-	mcallTimeTextViewPtr->setVisible(call_state == E_BT_CALL_STATE_TALKING);
+    // base::runInUiThreadUniqueDelayed("incomewindow_wait_load_thread", [call_state](){
+    	mcommunicateWindowPtr->setVisible(call_state == E_BT_CALL_STATE_TALKING);
+		mcallTimeTextViewPtr->setVisible(call_state == E_BT_CALL_STATE_TALKING);
+	// }, 100);
+
 
 	redial_munber_str = "";
 	mdelButtonPtr->setLongClickListener(&delLongClickListener);
@@ -373,15 +380,15 @@ static bool onButtonClick_key0Button(ZKButton *pButton) {
 
 static bool onButtonClick_keyJINGButton(ZKButton *pButton) {
     LOGD(" ButtonClick keyJINGButton !!!\n");
-    put_number_str("*");
-    bt::redial("*");
+    put_number_str("#");
+    bt::redial("#");
     return false;
 }
 
 static bool onButtonClick_keyXINGButton(ZKButton *pButton) {
     LOGD(" ButtonClick keyXINGButton !!!\n");
-    put_number_str("#");
-    bt::redial("#");
+    put_number_str("*");
+    bt::redial("*");
     return false;
 }
 
@@ -399,6 +406,11 @@ static bool onButtonClick_outhangupButton(ZKButton *pButton) {
 
 static bool onButtonClick_queryMusicButton(ZKButton *pButton) {
     LOGD(" ButtonClick queryMusicButton !!!\n");
+    if (bt::is_calling()) {
+		return false;
+	}
+    audio::change_audio_type(E_AUDIO_TYPE_BT_MUSIC);
+    bt::set_bt_mute(false, true);
     EASYUICONTEXT->openActivity("btMusicActivity");
     EASYUICONTEXT->closeActivity("btRecordsActivity");
     EASYUICONTEXT->closeActivity("btContactsActivity");
