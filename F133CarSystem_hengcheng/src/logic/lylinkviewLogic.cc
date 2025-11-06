@@ -12,8 +12,10 @@
 #include "sysapp_context.h"
 #include "system/reverse.h"
 #include "utils/BrightnessHelper.h"
+#include <base/ui_handler.h>
 
 #define DELAY_PLAY_TIMER     1
+#define STOP_TIMER		9
 
 #define FRAME_VIEW_SYNC      0
 #define TOUCH_MOVE_THRESHOLD 5
@@ -93,6 +95,10 @@ static void _link_view_hide() {
 }
 
 static void _link_touch(LYLINK_TOUCHMODE_E mode, int x, int y) {
+//	if(lk::get_lylink_type() == LINK_TYPE_WIFICP){
+//		x = x * 800 / 1024;
+//		y = y * 480 / 600;
+//	}
 	lylinkapi_touch(0, mode, x, y);
 }
 
@@ -231,8 +237,10 @@ static void onUI_init() {
     //Tips :添加 UI初始化的显示代码到这里,如:mText1Ptr->setText("123");
 	_bt_add_cb();
 	LayoutPosition pos = LayoutPosition(0, 0, ScreenHelper::getScreenWidth(), ScreenHelper::getScreenHeight());
-	mVideoView1Ptr->setPosition(pos);
-	mActivityPtr->setPosition(pos);
+    base::runInUiThreadUniqueDelayed("lylink_view_init", [pos](){
+        mVideoView1Ptr->setPosition(pos);
+        mActivityPtr->setPosition(pos);
+    }, 100);
 #if FRAME_VIEW_SYNC
 	mVideoView1Ptr->setVisible(false);
 #endif
@@ -254,7 +262,7 @@ static void onUI_intent(const Intent *intentPtr) {
 static void onUI_show() {
 	// 推迟检测播放，处理倒车界面未完全退出，播放异常问题
 	//usleep(1000*1000);
-	mActivityPtr->registerUserTimer(DELAY_PLAY_TIMER, 0);
+	mActivityPtr->registerUserTimer(DELAY_PLAY_TIMER, 900);
   	// 进入互联界面释放一下内存
 //	system("echo 3 > /proc/sys/vm/drop_caches");
 	fy::drop_caches();
@@ -274,8 +282,10 @@ static void onUI_hide() {
  * 当界面完全退出时触发
  */
 static void onUI_quit() {
+	DELAY(100);
 	_bt_remove_cb();
 	mVideoView1Ptr->setTouchListener(NULL);
+
 	_link_stop();
 }
 
@@ -302,6 +312,10 @@ static bool onUI_Timer(int id){
 		_link_start();
 		// 只执行一次，停掉该定时器
 		return false;
+	// case STOP_TIMER:
+	// 	_link_stop();
+	// 	// 只执行一次，停掉该定时器
+	// 	return false;
 	default:
 		break;
 	}
