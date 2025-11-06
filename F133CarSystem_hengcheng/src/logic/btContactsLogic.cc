@@ -32,6 +32,7 @@
 
 #include "bt/context.h"
 #include "utils/Loading_icon.hpp"
+#include "media/audio_context.h"
 #include "mode_observer.h"
 #include "common.h"
 
@@ -276,6 +277,11 @@ static bool onButtonClick_deleteButton(ZKButton *pButton) {
 
 static bool onButtonClick_queryMusicButton(ZKButton *pButton) {
     LOGD(" ButtonClick queryMusicButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
+    audio::change_audio_type(E_AUDIO_TYPE_BT_MUSIC);
+    bt::set_bt_mute(false, true);
     EASYUICONTEXT->openActivity("btMusicActivity");
     EASYUICONTEXT->closeActivity("btRecordsActivity");
     EASYUICONTEXT->closeActivity("btContactsActivity");
