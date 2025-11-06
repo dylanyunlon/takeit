@@ -27,7 +27,7 @@
 *mListView1Ptr->refreshListView() 让mListView1 重新刷新，当列表数据变化后调用
 *mDashbroadView1Ptr->setTargetAngle(120) 在控件mDashbroadView1上指针显示角度调整到120度
 *
-* 在Eclipse编辑器中  使用 “alt + /”  快捷键可以打开智能提示
+* 在Eclipse编辑器中  使用 "alt + /"  快捷键可以打开智能提示
 */
 
 #include "bt/context.h"
@@ -36,6 +36,9 @@
 #include "utils/BitmapHelper.h"
 #include "manager/ConfigManager.h"
 #include "mode_observer.h"
+#include "media/audio_context.h"  // 添加音频上下文头文件
+
+extern void set_navibar_PlayVolSeekBar(int progress);
 
 static bt_cb_t _s_bt_cb;
 
@@ -103,9 +106,44 @@ static void onUI_init(){
     //Tips :添加 UI初始化的显示代码到这里,如:mText1Ptr->setText("123");
 	LOGD("[btMusic] onUI_init");
 	_bt_add_cb();
+
+	// 确保音源切换到蓝牙音乐
+	LOGD("[btMusic] Switch audio to BT_MUSIC");
+//	audio::change_audio_type(E_AUDIO_TYPE_BT_MUSIC);
+
 	if (bt::music_is_playing()) {
 		sys::setting::set_music_play_dev(E_AUDIO_TYPE_BT_MUSIC);
 	}
+
+
+
+
+	float current_vol = audio::get_system_vol();
+
+	// 找到当前音量对应的步进索引 (0, 0.1, 0.2, ..., 1.6)
+	int current_step = (int)((current_vol / 0.1f) + 0.5f);  // 四舍五入到最近的步进
+	current_step = (current_step < 0) ? 0 : (current_step > 16) ? 16 : current_step;
+
+	// 计算临时音量 (增加或减少一个步进)
+	int temp_step = current_step + 1;
+	if (temp_step > 16) {
+		temp_step = current_step - 1;
+		if (temp_step < 0) {
+			temp_step = 0;
+		}
+	}
+	float temp_vol = temp_step * 0.1f;  // 确保按 0.1 的步进
+
+
+//	audio::set_system_vol(temp_vol, true);   // 先调整
+	set_navibar_PlayVolSeekBar(temp_step);
+	DELAY(50);  // 等待生效
+//	audio::set_system_vol(current_vol, true); // 恢复原音量
+	set_navibar_PlayVolSeekBar(current_step);
+	DELAY(50);  // 等待生效
+
+
+
 	mplayButtonPtr->setSelected(bt::music_is_playing());
 	mtittleTextViewPtr->setTextColor(bt::music_is_playing() ? 0xFF00FCFF : 0xFFFFFFFF);
 	_update_music_info();		// 音乐信息
@@ -129,6 +167,15 @@ static void onUI_intent(const Intent *intentPtr) {
  */
 static void onUI_show() {
 	mode::set_switch_mode(E_SWITCH_MODE_NULL);
+
+	// 如果蓝牙音乐正在播放但UI状态不对，修正UI状态
+	if (bt::music_is_playing()) {
+		mplayButtonPtr->setSelected(true);
+		mtittleTextViewPtr->setTextColor(0xFF00FCFF);
+		sys::setting::set_music_play_dev(E_AUDIO_TYPE_BT_MUSIC);
+		_update_music_info();
+		_update_music_progress();
+	}
 }
 
 /*
@@ -200,21 +247,61 @@ static void onProgressChanged_musicSeekBar(ZKSeekBar *pSeekBar, int progress) {
 
 static bool onButtonClick_prevButton(ZKButton *pButton) {
     LOGD(" ButtonClick prevButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     bt::music_prev();
     return false;
 }
 
 static bool onButtonClick_nextButton(ZKButton *pButton) {
     LOGD(" ButtonClick nextButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     bt::music_next();
     return false;
 }
 
 static bool onButtonClick_playButton(ZKButton *pButton) {
     LOGD(" ButtonClick playButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
+
+//    // 确保音源是蓝牙音乐
+//    if (audio::get_audio_type() != E_AUDIO_TYPE_BT_MUSIC) {
+//        LOGD("[btMusic] Switch audio to BT_MUSIC before play");
+//        audio::change_audio_type(E_AUDIO_TYPE_BT_MUSIC);
+//    }
+
     bt::music_is_playing() ? bt::music_pause() : bt::music_play();
+
+
+	float current_vol = audio::get_system_vol();
+
+	// 找到当前音量对应的步进索引 (0, 0.1, 0.2, ..., 1.6)
+	int current_step = (int)((current_vol / 0.1f) + 0.5f);  // 四舍五入到最近的步进
+	current_step = (current_step < 0) ? 0 : (current_step > 16) ? 16 : current_step;
+
+	// 计算临时音量 (增加或减少一个步进)
+	int temp_step = current_step + 1;
+	if (temp_step > 16) {
+		temp_step = current_step - 1;
+		if (temp_step < 0) {
+			temp_step = 0;
+		}
+	}
+	float temp_vol = temp_step * 0.1f;  // 确保按 0.1 的步进
+
+
+    //	audio::set_system_vol(temp_vol, true);   // 先调整
+	set_navibar_PlayVolSeekBar(temp_step);
+    //	audio::set_system_vol(current_vol, true); // 恢复原音量
+	set_navibar_PlayVolSeekBar(current_step);
     return false;
 }
+
 static bool onButtonClick_queryMusicButton(ZKButton *pButton) {
     LOGD(" ButtonClick queryMusicButton !!!\n");
     EASYUICONTEXT->closeActivity("btContactsActivity");
