@@ -274,7 +274,7 @@ static void _UI_init() {
 }
 
 static void set_fm_volume() {
-	audio::set_system_vol(1.6);
+	audio::set_system_vol(1.6, true);
 }
 
 static void _audio_output_mode_cb(audio_player_mode_e new_mode, audio_player_mode_e old_mode) {
@@ -294,6 +294,7 @@ static void _audio_output_mode_cb(audio_player_mode_e new_mode, audio_player_mod
 		mPlayVolSeekBarPtr->setTouchable(false);
 		mPlayVolSeekBarPtr->setProgress(mPlayVolSeekBarPtr->getMax());
 		mvoiceNumTextViewPtr->setText((int)(audio::get_system_vol() * 100));
+		LOGD("audio::get_system_vol() = %d",(int)(audio::get_system_vol() * 100));
 		uart::fm_switch(true);
 		sys::setting::set_fm_switch(true);
 		DELAY(120);

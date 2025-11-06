@@ -13,6 +13,8 @@
 #include "fy/os.hpp"
 #include "system/hardware.h"
 
+#define DELAY_START_PREVIEM_TIMER 1
+
 static int _s_signal_check_count;
 //extern void screenOn_event();
 extern void fold_statusbar();
@@ -284,7 +286,10 @@ static void onUI_show() {
 	audio::set_system_vol(0, !effect);
 	fy::drop_caches();
 
+
+
 //	reverse_show();
+	mActivityPtr->registerUserTimer(DELAY_START_PREVIEM_TIMER, 0);
 	if (sys::setting::is_reverse_topbar_show()) {
 		app::hide_topbar();
 	}
@@ -311,11 +316,8 @@ static void onUI_hide() {
  */
 static void onUI_quit() {
 	mCameraViewReversePtr->setErrorCodeCallback(NULL);
-//	if (effect) {
-//		audio::set_system_vol(vol, effect);
-//	}
-	bool effect = bt::is_calling() || (lk::is_connected() && lk::get_is_call_state() != CallState_Hang);
-	audio::set_system_vol(vol, !effect);
+//	bool effect = bt::is_calling() || (lk::is_connected() && lk::get_is_call_state() != CallState_Hang);
+	audio::set_system_vol(vol, true);
 	if (sys::setting::is_reverse_topbar_show()) {
 		app::show_topbar();
 	}
@@ -326,10 +328,10 @@ static void onUI_quit() {
 	}
 //  强制清理内存 - 防止OOM导致的黑屏
 	fy::drop_caches();
-	usleep(200000); // 100ms~200ms - 给系统更多时间清理内存
+// 	usleep(200000); // 100ms~200ms - 给系统更多时间清理内存
 
-//  再次强制清理，确保内存充足
-	fy::drop_caches();
+// //  再次强制清理，确保内存充足
+// 	fy::drop_caches();
 }
 
 /**
@@ -351,6 +353,9 @@ static void onProtocolDataUpdate(const SProtocolData &data) {
  */
 static bool onUI_Timer(int id){
 	switch (id) {
+	case DELAY_START_PREVIEM_TIMER:
+		mCameraViewReversePtr->startPreview();
+		return false;
 		default:
 			break;
 	}
