@@ -43,6 +43,7 @@
 #include "uart/context.h"
 #include "system/setting.h"
 #include "mode_observer.h"
+#include "bt/context.h"
 #define DEBUG	//LOGD("--%d-- --%s-- ---DEBUG!!!--", __LINE__, __FILE__);
 
 static storage_type_e _s_select_storage = E_STORAGE_TYPE_SD; //E_STORAGE_TYPE_INVALID;	//选中的文件仓库
@@ -62,6 +63,7 @@ typedef enum {
 } music_enter_type_e;
 
 static music_enter_type_e enter_type = E_ENTER_FROM_APP;
+static music_enter_type_e original_enter_type = E_ENTER_FROM_APP;  // 新增：保存原始进入方式
 
 namespace {
 class SeekbarChangeListener: public ZKSeekBar::ISeekBarChangeListener {
@@ -234,7 +236,8 @@ static void _event_mode_cb(event_mode_e mode) {
 			// 音乐窗口没有显示，当前在列表界面
 			if (is_back) {
 				mmusicWindowPtr->showWnd();
-				enter_type = E_ENTER_FROM_LIST;  // 标记为从列表进入
+				// 修复：恢复原始进入方式，而不是强制设置为E_ENTER_FROM_LIST
+				enter_type = original_enter_type;
 				mode::set_switch_mode(E_SWITCH_MODE_GOBACK);
 				is_back = false;
 			} else {
@@ -294,10 +297,13 @@ static void onUI_show() {
 
 		// 如果音乐正在播放，说明是从主应用界面进入的
 		enter_type = E_ENTER_FROM_APP;
+		original_enter_type = E_ENTER_FROM_APP;  // 同时设置原始进入方式
 		mode::set_switch_mode(E_SWITCH_MODE_NULL);  // 直接返回主应用界面
 	} else {
 		seek_to_current_play();
 		// 此时还在列表界面，没有进入音乐播放窗口
+		enter_type = E_ENTER_FROM_APP;  // 默认为从主应用进入
+		original_enter_type = E_ENTER_FROM_APP;
 		mode::set_switch_mode(E_SWITCH_MODE_GOBACK);
 	}
 }
@@ -352,6 +358,9 @@ static bool onUI_Timer(int id){
             mtitleTextViewPtr->setTextColor(0xFFFFFF);
         }
         if (curPos >= 0) {
+//            char timeStr[10];
+//            snprintf(timeStr, sizeof(timeStr), "%02d:%02d", curPos / 60, curPos % 60);
+//            mCurPosTextViewPtr->setText(timeStr);
             mPlayProgressSeekbarPtr->setProgress(curPos);
         }
     }
@@ -443,7 +452,13 @@ static void obtainListItemData_musicListView(ZKListView *pListView,ZKListView::Z
 static void onListItemClick_musicListView(ZKListView *pListView, int index, int id) {
     LOGD(" onListItemClick_ musicListView  !!!\n");
 //    uart::set_sound_channel(SOUND_CHANNEL_ARM);
+	if (bt::is_calling()) {
+		return ;
+	}
     is_back = false;
+
+    // 保存当前的进入方式作为原始进入方式
+    original_enter_type = enter_type;
 
     // 标记为从列表进入音乐播放界面
     enter_type = E_ENTER_FROM_LIST;
@@ -477,7 +492,16 @@ static void onProgressChanged_PlayProgressSeekbar(ZKSeekBar *pSeekBar, int progr
 
 static bool onButtonClick_musicListButton(ZKButton *pButton) {
     LOGD(" ButtonClick musicListButton !!!\n");
+    // 添加：如果正在蓝牙通话，禁止打开列表
+    if (bt::is_calling()) {
+        return false;
+    }
+
     is_back = true;
+
+    // 保存当前的进入方式作为原始进入方式
+    original_enter_type = enter_type;
+
     seek_to_current_play();
     mmusicListViewPtr->refreshListView();
     mmusicWindowPtr->hideWnd();
@@ -494,17 +518,23 @@ static bool onButtonClick_playModeButton(ZKButton *pButton) {
     media::music_set_play_mode((media_play_mode_e)((media::music_get_play_mode() + 1) % 3));
     pButton->setButtonStatusPic(ZK_CONTROL_STATUS_NORMAL, play_mode_path[media::music_get_play_mode()]);
     pButton->setButtonStatusPic(ZK_CONTROL_STATUS_PRESSED, play_mode_press_path[media::music_get_play_mode()]);
-    return false;
+	return false;
 }
 
 static bool onButtonClick_PrevButton(ZKButton *pButton) {
     LOGD(" ButtonClick PrevButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     media::music_prev(true);
     return false;
 }
 
 static bool onButtonClick_ButtonPlay(ZKButton *pButton) {
     LOGD(" ButtonClick ButtonPlay !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     if (media::music_get_play_index() == -1) {
     	return false;
     }
@@ -518,6 +548,9 @@ static bool onButtonClick_ButtonPlay(ZKButton *pButton) {
 
 static bool onButtonClick_NextButton(ZKButton *pButton) {
     LOGD(" ButtonClick NextButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     media::music_next(true);
     return false;
 }
@@ -529,6 +562,11 @@ static bool onButtonClick_Button1(ZKButton *pButton) {
 
 static bool onButtonClick_musicButton(ZKButton *pButton) {
     LOGD(" ButtonClick musicButton !!!\n");
+    // 添加：如果正在蓝牙通话，禁止打开音乐播放窗口
+    if (bt::is_calling()) {
+        return false;
+    }
+
     mmusicWindowPtr->showWnd();
     mButtonPlayPtr->setSelected(media::music_is_playing());
     media::music_is_playing() ?  mtitleTextViewPtr->setTextColor(0xFF00FCFF) :  mtitleTextViewPtr->setTextColor(0xFFFFFF);
