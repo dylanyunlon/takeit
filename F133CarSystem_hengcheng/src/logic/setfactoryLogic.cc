@@ -1,5 +1,7 @@
 #pragma once
 #include "uart/ProtocolSender.h"
+#include <base/ui_handler.h>
+
 /*
 *此文件由GUI工具生成
 *文件功能：用于处理用户的逻辑相应代码
@@ -33,6 +35,7 @@
 #include "uart/context.h"
 #include "fy/format.hpp"
 #include "mode_observer.h"
+#include "mcu_hash_checker.h"
 
 static void _mcu_cb(MCU_EVENT event, void* data, uint32_t len) {
 	std::string txt;
@@ -101,24 +104,80 @@ static LongClickListener delLongClickListener;
 
 static void query_mcu_update_file() {
     if (uart::query_update_file()) {
-    	mTextView12Ptr->setBackgroundPic("/set/icon_upgrade_tips.png");
+        mTextView12Ptr->setBackgroundPic("/set/icon_upgrade_tips.png");
         mTextView18Ptr->setTextTr("There are available upgrade files, do you want to upgrade?");
         mTextView18Ptr->setTextColor(0xFF00B0FF);
     } else {
-    	mTextView12Ptr->setBackgroundPic("/set/icon_upgrade_error.png");
-    	mTextView18Ptr->setTextTr("No upgrade files found.");
-    	mTextView18Ptr->setTextColor(0xFFE81515);
+        mTextView12Ptr->setBackgroundPic("/set/icon_upgrade_error.png");
+        mTextView18Ptr->setTextTr("No upgrade files found.");
+        mTextView18Ptr->setTextColor(0xFFE81515);
     }
     mmcuWndPtr->hideWnd();
 }
 
 static void facoryWnd() {
-	mTextView12Ptr->setBackgroundPic(NULL);
-	mTextView3Ptr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
+    mTextView12Ptr->setBackgroundPic(NULL);
+    mTextView3Ptr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
+    
+    bool auto_upgrade_flag = mcu_upgrade::check_auto_upgrade_flag();
+    bool has_upgrade_file = mcu_upgrade::has_mcu_upgrade_file();  // 使用uart::query_update_file()
+    
+    if (auto_upgrade_flag && has_upgrade_file) {
+        LOGD("[setFactory] Auto upgrade conditions met (flag + upgrade file exist)");
+        
+        // 获取升级文件路径并计算hash
+        std::string upgrade_file = mcu_upgrade::get_mcu_upgrade_file_path();
+        
+        if (!upgrade_file.empty()) {
+            std::string file_hash = mcu_upgrade::calculate_file_hash(upgrade_file.c_str());
+            
+            if (!file_hash.empty() && !mcu_upgrade::is_hash_recorded(file_hash)) {
+                LOGD("[setFactory] ANew MCU upgrade file detected (hash not recorded), starting auto upgrade");
+                
+                // 隐藏密码窗口，直接显示升级信息窗口
+                mpasswordWindowPtr->hideWnd();
+                mmcuInfoWindowPtr->showWnd();
+                
+                // 设置UI显示
+                mTextView12Ptr->setBackgroundPic("/set/icon_upgrade_tips.png");
+                mTextView18Ptr->setTextTr("There are available upgrade files, do you want to upgrade?");
+                // mTextView18Ptr->setTextColor(0xFF00B0FF);
 
-	mTextView18Ptr->setText("");
-	mpasswordWindowPtr->showWnd();
-	mmcuInfoWindowPtr->hideWnd();
+                if (uart::entry_update_mode()) {
+                    DELAY(100);
+                    uart::start_mcu_update();
+                    mmcuUpdSeekBarPtr->setMax(0);
+                    mmcuUpdSeekBarPtr->setProgress(0);
+                    mmcuWndPtr->showWnd();
+                    
+                    // 记录hash值
+                    mcu_upgrade::record_hash(file_hash);
+                } else {
+                    LOGE("[setFactory] AFailed to enter MCU update mode");
+                    mTextView12Ptr->setBackgroundPic("/set/icon_upgrade_error.png");
+                    mTextView18Ptr->setTextTr("No upgrade files found.");
+                    mTextView18Ptr->setTextColor(0xFFE81515);
+                }
+                
+                return;
+            } else if (!file_hash.empty()) {
+                LOGD("[setFactory] AMCU upgrade file already processed (hash recorded), showing info window");
+                // hash已记录，显示升级信息窗口但不自动升级
+                mpasswordWindowPtr->hideWnd();
+                mmcuInfoWindowPtr->showWnd();
+                query_mcu_update_file();
+                return;
+            } else {
+                LOGE("[setFactory] A Failed to calculate file hash");
+            }
+        } else {
+            LOGE("[setFactory]  Failed to get upgrade file path");
+        }
+    }
+    
+    // 正常流程：显示密码窗口
+    mpasswordWindowPtr->showWnd();
+    mmcuInfoWindowPtr->hideWnd();
 }
 /**
  * 注册定时器

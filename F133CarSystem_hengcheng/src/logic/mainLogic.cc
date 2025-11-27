@@ -54,18 +54,28 @@
 #include "utils/BitmapHelper.h"
 #include <base/ui_handler.h>
 #include "system/hardware.h"
+#include <base/mount_notification.h>
+#include <base/time.hpp>
 #include "utils/TimeHelper.h"
 #include "mode_observer.h"
+#include "mcu_hash_checker.h"
 
 #define WIFIMANAGER			NETMANAGER->getWifiManager()
+
+#define KEY_LONG_PRESS_TIMEOUT    3000
+#define TIMER_POWERKEY_EVENT 	303
+#define TIMER_POWERKEY_OFF		304
 
 #define QUERY_LINK_AUTH_TIMER	3
 #define SWITCH_ADB_TIMER	4
 #define BT_MUSIC_ID3		5
+#define MCU_AUTO_UPGRADE	6
 #define MUSIC_ERROR_TIMER	20
+extern void fold_statusbar();
 
 static bt_cb_t _s_bt_cb;
 static bool _s_need_reopen_linkview;
+static int key_sec = 0;
 
 // 添加页面状态管理
 static int _current_page_index = 0;  // 当前页面索引
@@ -96,6 +106,16 @@ static void init_default_language() {
     } else {
         LOGD("Current language already set: %s", current_code.c_str());
     }
+}
+
+static void check_mcu_auto_upgrade() {
+    LOGD("[MAIN] Checking for MCU auto upgrade...");
+    
+    // LOGD("[Main] MCU auto upgrade conditions met, opening factory activity");
+    if(FILE_EXIST("/mnt/extsd/mcuautoupgrade")){
+		EASYUICONTEXT->openActivity("setfactoryActivity");
+	}
+
 }
 
 static void _register_timer_fun(int id, int time) {
@@ -608,6 +628,44 @@ static void _preload_resources() {
 
 	return ;
 }
+
+//static uint32_t mDownTime;
+// 根据按键状态做出相应的操作
+static void key_status(bool down) { // down 是否按下
+	static bool is_down = false; // is_down 是否已经是按下状态
+	static uint32_t mDownTime;
+	mActivityPtr->unregisterUserTimer(TIMER_POWERKEY_EVENT);
+	if (down) {
+		if (!is_down) {
+			is_down = true;
+//			mDownTime = (uint32_t) fy::time::uptime();
+			mActivityPtr->registerUserTimer(TIMER_POWERKEY_OFF, 1000);
+			return ;
+		}
+//		if ((uint32_t) fy::time::uptime() - mDownTime >= KEY_LONG_PRESS_TIMEOUT) {
+//			// 长按关机
+//			if (sys::reverse_does_enter_status()) {
+//				LOGD("[main] is reverse status, don't proc key long press\n");
+//				return ;
+//			}
+//			uart::app_turn_off();
+//		}
+	} else {
+		if (is_down) {
+			// 短按抬起
+			if (sys::reverse_does_enter_status()) {
+				LOGD("[main] is reverse status, don't proc screensaver\n");
+				return ;
+			}
+
+			mActivityPtr->registerUserTimer(TIMER_POWERKEY_EVENT, 100);
+		}
+		is_down = false;
+		mActivityPtr->unregisterUserTimer(TIMER_POWERKEY_OFF);
+		key_sec = 0;
+	}
+}
+
 /**
  * 注册定时器
  * 填充数组用于注册定时器
@@ -649,6 +707,10 @@ static void onUI_init() {
 	uart::init();
 	// 上电mute
 	uart::set_amplifier_mute(0);
+	// 开机默认应用控制按键
+	uart::set_power_cr(1);
+
+	uart::add_power_state_cb(key_status);
 
 	// 蓝牙初始化
 	bt::init();
@@ -756,6 +818,8 @@ static void onUI_show() {
 	}
 	// 添加：在系统初始化早期设置默认语言为英文
 	init_default_language();
+	check_mcu_auto_upgrade();
+	
 	mmusictextPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
 
 }
@@ -781,6 +845,7 @@ static void onUI_hide() {
  * 当界面完全退出时触发
  */
 static void onUI_quit() {
+	uart::remove_power_state_cb(key_status);
 	lk::remove_lylink_callback(_lylink_callback);
 	media::music_remove_play_status_cb(_music_play_status_cb);
 	mPlayProgressSeekbarPtr->setSeekBarChangeListener(NULL);
@@ -880,6 +945,25 @@ static bool onUI_Timer(int id) {
     case base::TIMER_UI_HANDLER:
       return base::UiHandler::onTimer();
       break;
+	  	case TIMER_POWERKEY_EVENT:
+		if (strcmp("screenOffActivity", EASYUICONTEXT->currentAppName()) == 0) {
+			EASYUICONTEXT->closeActivity("screenOffActivity");
+		} else {
+			fold_statusbar();
+	    	EASYUICONTEXT->openActivity("screenOffActivity");
+		}
+		return false;
+	case TIMER_POWERKEY_OFF:{
+		if ((key_sec++) >= 2) {
+			if (sys::reverse_does_enter_status()) {
+				LOGD("[main] is reverse status, don't proc key long press\n");
+				key_sec = 0;
+				return false;
+			}
+			uart::app_turn_off();
+		}
+	}
+		break;
 	default:
 		break;
 	}
@@ -897,9 +981,18 @@ static bool onUI_Timer(int id) {
  */
 static bool onmainActivityTouchEvent(const MotionEvent &ev) {
 	LayoutPosition pos = EASYUICONTEXT->getNaviBar()->getPosition();
+
+	static MotionEvent down_ev;
+	static bool allow_switch;
+
 	if (pos.mTop != -pos.mHeight) {	return false; } 	// 导航栏下滑了
 	switch (ev.mActionStatus) {
 	case MotionEvent::E_ACTION_DOWN:	//触摸按下
+		//LOGD("时刻 = %ld 坐标  x = %d, y = %d", ev.mEventTime, ev.mX, ev.mY);
+		if (app::is_hit_floatwnd(ev.mX, ev.mY))	{
+			allow_switch = true;
+			down_ev = ev;
+		}
 		break;
 	case MotionEvent::E_ACTION_MOVE:	//触摸滑动
 		break;
@@ -1222,6 +1315,13 @@ static bool onButtonClick_btButton(ZKButton *pButton) {
         mlinkTipsWindowPtr->showWnd();
         return false;
     }
+	// // 进入蓝牙模式禁止与互联有交互，避免出现数据量庞大蓝牙处理不及时导致异常
+	// if (sys::setting::get_link_mode() != E_LINK_MODE_BLUEMUSIC) {
+	// 	sys::setting::set_link_mode(E_LINK_MODE_BLUEMUSIC);
+	// 	net::change_mode(E_NET_MODE_AP);
+	// 	DELAY(10);
+	// 	lk::restart_lylink();
+	// }
     EASYUICONTEXT->openActivity("btsettingActivity");
     return false;
 }
@@ -1299,6 +1399,13 @@ static bool onButtonClick_bluetoothPage2Button(ZKButton *pButton) {
 		mlinkTipsWindowPtr->showWnd();
 		return false;
 	}
+	// 进入蓝牙模式禁止与互联有交互，避免出现数据量庞大蓝牙处理不及时导致异常
+	// if (sys::setting::get_link_mode() != E_LINK_MODE_BLUEMUSIC) {
+	// 	sys::setting::set_link_mode(E_LINK_MODE_BLUEMUSIC);
+	// 	net::change_mode(E_NET_MODE_AP);
+	// 	DELAY(10);
+	// 	lk::restart_lylink();
+	// }
 	EASYUICONTEXT->openActivity("btsettingActivity");
     return false;
 }
