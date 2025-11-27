@@ -28,6 +28,10 @@
 #define CMD_BT            0x80  // len 2 bytes
 #define CMD_UPDATE_MODE	  0x1F
 #define CMD_QUERY_VER	  0x1E
+
+#define CMD_POWER_CR	  0x33
+#define CMD_POWER_STATUS  0x34
+#define CMD_POWER_OFF	  0x35
 /**************************************************/
 
 /******************** 错误码 ***********************/

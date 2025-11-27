@@ -18,7 +18,16 @@
 static int _s_signal_check_count;
 //extern void screenOn_event();
 extern void fold_statusbar();
-static float vol = 0.0;
+
+// 细化音量记录结构，支持三种音量类型
+typedef struct {
+	float system_vol;		// 系统音量
+	float bt_call_vol;		// 蓝牙通话音量
+	float lylink_call_vol;	// Lylink通话音量
+} volume_record_t;
+
+static volume_record_t vol_record = {0.0, 0.0, 0.0};
+
 //static bool effect = false;
 namespace {
 
@@ -181,8 +190,24 @@ static audio_reverse_t _s_audio_reverse_tab[] = {
 	{ E_AUDIO_TYPE_LINEIN, false, audio::linein_is_playing, _linein_pause, _linein_resume },
 };
 
+// 保存当前所有音量状态
+static void save_volume_states() {
+	vol_record.system_vol = audio::get_system_vol();
+	// 根据当前通话状态获取相应音量
+	if (bt::is_calling()) {
+		vol_record.bt_call_vol = audio::get_lylink_call_vol();
+	}
+	if (lk::is_connected() && lk::get_is_call_state() != CallState_Hang) {
+		vol_record.lylink_call_vol = audio::get_lylink_call_vol();
+	}
+}
+
 static void reverse_show() {
 	LOGE("[reverse] link music_is_playing = %d", lk::music_is_playing());
+	
+	// 保存当前音量状态
+	save_volume_states();
+	
 	for (size_t i = 0; i < TAB_SIZE(_s_audio_reverse_tab); ++i) {
 		if (audio::get_audio_type() == _s_audio_reverse_tab[i].type) {
 			if (_s_audio_reverse_tab[i].is_playing()) {
@@ -261,7 +286,11 @@ static void onUI_init() {
 		mLinePainterPtr->setVisible(false);
 	}
 
-	vol = audio::get_system_vol();
+	// 初始化音量记录结构
+	vol_record.system_vol = audio::get_system_vol();
+	vol_record.bt_call_vol = audio::get_lylink_call_vol();  // 初始化为0，在实际通话时获取
+	vol_record.lylink_call_vol = audio::get_lylink_call_vol();  // 初始化为0，在实际通话时获取
+
 //	effect = (lk::get_lylink_type() == LINK_TYPE_AIRPLAY) || (lk::get_lylink_type() == LINK_TYPE_MIRACAST)
 //			|| (lk::get_lylink_type() == LINK_TYPE_WIFILY);
 }
@@ -283,7 +312,18 @@ static void onUI_show() {
 //		audio::set_system_vol(0, effect);
 //	}
 	bool effect = bt::is_calling() || (lk::is_connected() && lk::get_is_call_state() != CallState_Hang);
-	audio::set_system_vol(0, !effect);
+	
+	// 根据当前状态调整相应音量
+	if (bt::is_calling()) {
+		// 蓝牙通话中，静音系统音量，保持通话音量
+		// audio::set_system_vol(0, !effect);
+	} else if (lk::is_connected() && lk::get_is_call_state() != CallState_Hang) {
+		// Lylink通话中，静音系统音量，保持Lylink通话音量
+		// audio::set_system_vol(0, !effect);
+	} else {
+		// 非通话状态，静音系统音量
+		audio::set_system_vol(0, !effect);
+	}
 	fy::drop_caches();
 
 
@@ -316,8 +356,18 @@ static void onUI_hide() {
  */
 static void onUI_quit() {
 	mCameraViewReversePtr->setErrorCodeCallback(NULL);
-//	bool effect = bt::is_calling() || (lk::is_connected() && lk::get_is_call_state() != CallState_Hang);
-	audio::set_system_vol(vol, true);
+	// 恢复对应的音量设置
+	bool effect = bt::is_calling() || (lk::is_connected() && lk::get_is_call_state() != CallState_Hang);
+	if (bt::is_calling()) {
+		// audio::set_system_vol(vol_record.system_vol, true);
+		// bt::call_vol(vol_record.bt_call_vol);
+	} else if (lk::is_connected() && lk::get_is_call_state() != CallState_Hang) {
+		// audio::set_system_vol(vol_record.system_vol, true);
+		// audio::set_lylink_call_vol(vol_record.lylink_call_vol, true);
+	} else {
+		// 恢复系统音量
+		audio::set_system_vol(vol_record.system_vol, true);
+	}
 	if (sys::setting::is_reverse_topbar_show()) {
 		app::show_topbar();
 	}
