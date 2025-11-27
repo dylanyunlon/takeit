@@ -540,6 +540,13 @@ static bool onButtonClick_bluetoothPage2Button(ZKButton *pButton) {
 		mlinkTipsWindowPtr->showWnd();
 		return false;
 	}
+	// 进入蓝牙模式禁止与互联有交互，避免出现数据量庞大蓝牙处理不及时导致异常
+	// if (sys::setting::get_link_mode() != E_LINK_MODE_BLUEMUSIC) {
+	// 	sys::setting::set_link_mode(E_LINK_MODE_BLUEMUSIC);
+	// 	net::change_mode(E_NET_MODE_AP);
+	// 	DELAY(10);
+	// 	lk::restart_lylink();
+	// }
 	EASYUICONTEXT->openActivity("btsettingActivity");
     return false;
 }
@@ -590,5 +597,9 @@ static bool onButtonClick_audiooutputButton(ZKButton *pButton) {
     LOGD(" ButtonClick volumeoutputButton !!!\n");
     // 这个按钮在原函数中没有对应的Activity，可能需要添加具体逻辑
     EASYUICONTEXT->openActivity("FMemitActivity");
+    return false;
+}
+static bool onButtonClick_audiooutputButton2(ZKButton *pButton) {
+    LOGD(" ButtonClick audiooutputButton2 !!!\n");
     return false;
 }
