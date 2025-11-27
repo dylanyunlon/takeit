@@ -32,6 +32,8 @@
 #include "uart/context.h"
 #include "bt/context.h"
 #include "link/context.h"
+#include "net/ap.h"
+#include "net/context.h"
 #include "system/setting.h"
 #include "utils/Loading_icon.hpp"
 #include "media/audio_context.h"
@@ -47,6 +49,18 @@ static zkf::IconRotate iconRotate;
 static bt_cb_t _s_bt_cb;
 
 static bt_dev_t next_connect_bt_info;				// 要切换的连接设备信息
+
+static void _disconnect_wifi_for_bt() {
+	net_mode_e current_mode = net::get_mode();
+	
+	if (current_mode == E_NET_MODE_WIFI) {
+		LOGD("[btsetting] disconnecting wifi for bluetooth operation");
+		net::change_mode(E_NET_MODE_AP);
+	} else if (current_mode == E_NET_MODE_P2P) {
+		LOGD("[btsetting] switching from P2P to AP mode for bluetooth operation");
+		net::change_mode(E_NET_MODE_AP);
+	}
+}
 
 static void _update_dev_name() {
 	mbtNameEditTextPtr->setText(bt::get_name());
@@ -266,6 +280,7 @@ static void onUI_intent(const Intent *intentPtr) {
  */
 static void onUI_show() {
 //	iconRotate.SetCtrl(mopeningPointerPtr, mopeningWndPtr);
+	_disconnect_wifi_for_bt();
 	_bt_info_init();
 	if(sys::setting::get_bt_power_key()){
 		bt::power_on();
@@ -551,4 +566,3 @@ static bool onButtonClick_btsettingButton(ZKButton *pButton) {
     EASYUICONTEXT->closeActivity("btRectcordsActivity");
     return false;
 }
-
