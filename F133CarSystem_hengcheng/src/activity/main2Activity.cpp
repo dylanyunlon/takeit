@@ -4,6 +4,7 @@
 #include "main2Activity.h"
 
 /*TAG:GlobalVariable全局变量*/
+static ZKButton* maudiooutputButton2Ptr;
 static ZKTextView* mTextView3Ptr;
 static ZKWindow* mWindow1Ptr;
 static ZKWindow* mbtTipsWindowPtr;
@@ -20,7 +21,6 @@ static ZKButton* mvideoPage2ButtonPtr;
 static ZKButton* mmusicPage2ButtonPtr;
 static ZKButton* mbluetoothPage2ButtonPtr;
 static ZKButton* mmiracastPage2ButtonPtr;
-static ZKButton* maicastPage2ButtonPtr;
 static ZKButton* mairplayPage2ButtonPtr;
 static ZKButton* mandroidautoPage2ButtonPtr;
 static ZKButton* mcarplayPage2ButtonPtr;
@@ -65,6 +65,7 @@ typedef struct {
 
 /*TAG:ButtonCallbackTab按键映射表*/
 static S_ButtonCallback sButtonCallbackTab[] = {
+    ID_MAIN2_audiooutputButton2, onButtonClick_audiooutputButton2,
     ID_MAIN2_audiooutputButton, onButtonClick_audiooutputButton,
     ID_MAIN2_settingPage2Button, onButtonClick_settingPage2Button,
     ID_MAIN2_albumPage2Button, onButtonClick_albumPage2Button,
@@ -72,7 +73,6 @@ static S_ButtonCallback sButtonCallbackTab[] = {
     ID_MAIN2_musicPage2Button, onButtonClick_musicPage2Button,
     ID_MAIN2_bluetoothPage2Button, onButtonClick_bluetoothPage2Button,
     ID_MAIN2_miracastPage2Button, onButtonClick_miracastPage2Button,
-    ID_MAIN2_aicastPage2Button, onButtonClick_aicastPage2Button,
     ID_MAIN2_airplayPage2Button, onButtonClick_airplayPage2Button,
     ID_MAIN2_androidautoPage2Button, onButtonClick_androidautoPage2Button,
     ID_MAIN2_carplayPage2Button, onButtonClick_carplayPage2Button,
@@ -159,6 +159,7 @@ main2Activity::~main2Activity() {
     unregisterProtocolDataUpdateListener(onProtocolDataUpdate);
     onUI_quit();
     mActivityPtr = NULL;
+    maudiooutputButton2Ptr = NULL;
     mTextView3Ptr = NULL;
     mWindow1Ptr = NULL;
     mbtTipsWindowPtr = NULL;
@@ -175,7 +176,6 @@ main2Activity::~main2Activity() {
     mmusicPage2ButtonPtr = NULL;
     mbluetoothPage2ButtonPtr = NULL;
     mmiracastPage2ButtonPtr = NULL;
-    maicastPage2ButtonPtr = NULL;
     mairplayPage2ButtonPtr = NULL;
     mandroidautoPage2ButtonPtr = NULL;
     mcarplayPage2ButtonPtr = NULL;
@@ -192,6 +192,7 @@ const char* main2Activity::getAppName() const{
 //TAG:onCreate
 void main2Activity::onCreate() {
 	Activity::onCreate();
+    maudiooutputButton2Ptr = (ZKButton*)findControlByID(ID_MAIN2_audiooutputButton2);
     mTextView3Ptr = (ZKTextView*)findControlByID(ID_MAIN2_TextView3);
     mWindow1Ptr = (ZKWindow*)findControlByID(ID_MAIN2_Window1);
     mbtTipsWindowPtr = (ZKWindow*)findControlByID(ID_MAIN2_btTipsWindow);
@@ -208,7 +209,6 @@ void main2Activity::onCreate() {
     mmusicPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN2_musicPage2Button);
     mbluetoothPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN2_bluetoothPage2Button);
     mmiracastPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN2_miracastPage2Button);
-    maicastPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN2_aicastPage2Button);
     mairplayPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN2_airplayPage2Button);
     mandroidautoPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN2_androidautoPage2Button);
     mcarplayPage2ButtonPtr = (ZKButton*)findControlByID(ID_MAIN2_carplayPage2Button);

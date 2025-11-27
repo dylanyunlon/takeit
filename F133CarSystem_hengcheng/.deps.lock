@@ -49,6 +49,16 @@
         "url": "https://package.flythings.cn"
       },
       "platform": "F133",
+      "id": "openssl",
+      "version": "1.1.1-g",
+      "revision": "1.1.1-g"
+    },
+    {
+      "repository": {
+        "id": "public",
+        "url": "https://package.flythings.cn"
+      },
+      "platform": "F133",
       "id": "ntp",
       "version": "1.0.1",
       "revision": "1.0.1"

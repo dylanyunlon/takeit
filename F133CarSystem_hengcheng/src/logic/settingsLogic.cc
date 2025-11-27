@@ -17,6 +17,7 @@
 #include "manager/ConfigManager.h"
 #include "mode_observer.h"
 #include "media/audio_context.h"
+#include <base/time.hpp>
 
 #define DEFAULT_BT_NAME "BT_BOX"
 #define TIMEBIGSIZE 	45 	//时间设置中间字体大小
@@ -665,10 +666,11 @@ static void onListItemClick_systemListView(ZKListView *pListView, int index, int
 		break;
 	case SYSTEM_E:			// version
 		char version[32];
+		auto dt = base::buildDateTime();
 		uart::query_mcubt_version();
 		SystemProperties::getString("ro.build.date", version, "");
 		txt = fy::format("OS: %s", version);
-		apptxt = fy::format("APP: V%d.%d.%d",APP_MAJOR, APP_MINOR, APP_PATCH);
+		apptxt = fy::format("APP: V%d.%d.%d.%04d%02d%02d",APP_MAJOR, APP_MINOR, APP_PATCH,dt.year,dt.month,dt.day);
 		mosTextViewPtr->setText(txt);
 		mappTextViewPtr->setText(apptxt);
 
