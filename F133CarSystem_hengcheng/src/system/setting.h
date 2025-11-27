@@ -343,6 +343,12 @@ void set_bt_power_key(bool key);
 
 bool get_navibar_show();
 void set_navibar_show(bool show);
+
+void set_assist_switch_enable(bool enabled);
+bool is_assist_switch_enabled();
+
+void set_float_button_position(const LayoutPosition &pos);
+LayoutPosition get_float_button_position();
 }
 }
 

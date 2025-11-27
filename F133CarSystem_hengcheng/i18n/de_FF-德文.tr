@@ -257,7 +257,7 @@
     <string name="contacts">Kontakte</string>
     <string name="This video cannot be played.">Die Wiedergabe dieses Videos wird nicht unterstützt</string>
     <string name="A total of">Insgesamt</string>
-    <string name="Audio output">Audio</string>
+    <string name="Audio output">Audio Out</string>
     <string name="Close">Schließen</string>
     <string name="The phone is on a call">Das Telefon führt ein Gespräch</string>
     <string name="Unknown incoming call">Unbekannter eingehender Anruf</string>

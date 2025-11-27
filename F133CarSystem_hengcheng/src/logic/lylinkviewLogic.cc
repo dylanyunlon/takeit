@@ -274,6 +274,11 @@ static void onUI_show() {
 	fy::drop_caches();
 	app::hide_topbar();
 	sys::setting::set_reverse_topbar_show(false);
+	LOGD("[lylinkview] assist_switch: %d", sys::setting::is_assist_switch_enabled());
+	if (sys::setting::is_assist_switch_enabled()) {
+		LOGD("[lylink floatwnd] show floatwnd ---------\n");
+		app::show_floatwnd();
+	}
 }
 
 /*
@@ -282,6 +287,11 @@ static void onUI_show() {
 static void onUI_hide() {
 	mActivityPtr->unregisterUserTimer(DELAY_PLAY_TIMER);
 	_link_stop();
+
+	if (sys::setting::is_assist_switch_enabled()) {
+		app::hide_floatwnd();
+	}
+
 }
 
 /*
@@ -301,6 +311,11 @@ static void onUI_quit() {
 //    }
 
 	_link_stop();
+
+	if (sys::setting::is_assist_switch_enabled()) {
+		app::hide_floatwnd();
+	}
+
 }
 
 /**
@@ -346,6 +361,7 @@ static bool onUI_Timer(int id){
  *            触摸事件将继续传递到控件上
  */
 static bool onlylinkviewActivityTouchEvent(const MotionEvent &ev) {
+	LOGD("[LYLINKVIEW] on touch event-------");
 	switch (ev.mActionStatus) {
 	case MotionEvent::E_ACTION_DOWN:	//触摸按下
 		//LOGD("时刻 = %ld 坐标  x = %d, y = %d", ev.mEventTime, ev.mX, ev.mY);

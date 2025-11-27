@@ -15,12 +15,16 @@ namespace app {
 #define HIDE_CTRLBAR_TIMER     10001
 #define SHOW_TOPBAR_TIMER    10002
 #define HIDE_TOPBAR_TIMER    10003
+#define SHOW_FLOATWND_TIMER    10004
+#define HIDE_FLOATWND_TIMER    10005
+
 
 static app_register_timer_fun _s_reg_timer_fun;
 static app_unregister_timer_fun _s_unreg_timer_fun;
 
 static BaseApp *_s_ctrlbar;
 static BaseApp *_s_topbar;
+static BaseApp *_s_floatwnd;
 
 static void _reg_timer(int id, int time) {
 	if (_s_reg_timer_fun) {
@@ -60,6 +64,20 @@ bool on_timer(int id) {
 			_s_topbar = NULL;
 		}
 		return true;
+
+	case SHOW_FLOATWND_TIMER:
+		if (!_s_floatwnd) {
+			_s_floatwnd = SYSAPPFACTORY->create(APP_TYPE_SYS_FLOATWND);
+		}
+		return true;
+
+	case HIDE_FLOATWND_TIMER:
+		if (_s_floatwnd) {
+			delete _s_floatwnd;
+			_s_floatwnd = NULL;
+		}
+		return true;
+
 	}
 
 	return false;
@@ -100,4 +118,21 @@ bool is_hit_topbar(int x, int y) {
 LayoutPosition get_topbar_position() {
 	return _s_topbar ? _s_topbar->getPosition() : LayoutPosition(0, 0, 0 ,0);
 }
+
+void show_floatwnd() {
+	_reg_timer(SHOW_FLOATWND_TIMER, 0);
+}
+
+void hide_floatwnd() {
+	_reg_timer(HIDE_FLOATWND_TIMER, 0);
+}
+
+bool is_show_floatwnd() {
+	return _s_floatwnd ? _s_floatwnd->isShow() : false;
+}
+
+bool is_hit_floatwnd(int x, int y) {
+	return _s_floatwnd ? _s_floatwnd->getPosition().isHit(x, y) : false;
+}
+
 }

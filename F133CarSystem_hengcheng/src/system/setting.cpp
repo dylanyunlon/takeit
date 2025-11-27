@@ -65,6 +65,8 @@
 
 #define BT_NAME                    		 "bt_name"
 #define DEV_NAME				   		 "dev_name"
+#define ASSIST_SWITCH              "assist_switch"
+#define FLOAT_BUTTON_POS           "float_button_pos"
 
 #define DEVICE_TYPE					 	 "XT"
 //#define BT_DEVICE_NAME					 "Car BT"
@@ -689,6 +691,29 @@ bool get_navibar_show() {
 
 void set_navibar_show(bool show) {
 	storage::put_bool(NAVIBAR_SHOW, show);
+}
+
+void set_assist_switch_enable(bool enabled) {
+	storage::put_bool(ASSIST_SWITCH, enabled);
+}
+
+bool is_assist_switch_enabled() {
+	return storage::get_bool(ASSIST_SWITCH, true);
+}
+
+void set_float_button_position(const LayoutPosition &pos) {
+	char buf[128];
+	sprintf(buf, "%d,%d,%d,%d", pos.mLeft, pos.mTop, pos.mWidth, pos.mHeight);
+	storage::put_string(FLOAT_BUTTON_POS, buf);
+}
+
+LayoutPosition get_float_button_position() {
+	LayoutPosition pos;
+	std::string str = storage::get_string(FLOAT_BUTTON_POS, "");
+	if (!str.empty()) {
+		sscanf(str.c_str(), "%d,%d,%d,%d", &pos.mLeft, &pos.mTop, &pos.mWidth, &pos.mHeight);
+	}
+	return pos;
 }
 }
 }
