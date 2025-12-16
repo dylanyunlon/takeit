@@ -27,7 +27,7 @@
 *mListView1Ptr->refreshListView() 让mListView1 重新刷新，当列表数据变化后调用
 *mDashbroadView1Ptr->setTargetAngle(120) 在控件mDashbroadView1上指针显示角度调整到120度
 *
-* 在Eclipse编辑器中  使用 “alt + /”  快捷键可以打开智能提示
+* 在Eclipse编辑器中  使用 "alt + /"  快捷键可以打开智能提示
 */
 
 #include "link/context.h"
@@ -75,6 +75,14 @@ static bool is_video_activity_show = false;		//视频界面是否显示
 static bool is_play_error = false;				//视频是否播放出错
 static bool is_back = false;					//是否返回视频界面
 static bool is_video_show = false;				//返回视频界面是否显示视频窗口
+
+// 新增：记录进入视频播放界面的方式
+typedef enum {
+    E_VIDEO_ENTER_FROM_APP = 0,      // 从主应用界面进入
+    E_VIDEO_ENTER_FROM_LIST = 1      // 从视频列表进入
+} video_enter_type_e;
+
+static video_enter_type_e video_enter_type = E_VIDEO_ENTER_FROM_APP;
 
 static void unregister_play_error_timer() {
 	if (is_play_error) {
@@ -198,6 +206,10 @@ static bool video_ctrl_play(const char* file, int msec = 0) {
 		LOGD("max support: 1920*1080, current file: %d*%d, bit_rate:%d, Excessive video resolution!\n", info.width, info.height, info.bit_rate);
 		goto FAIL;
 	}
+//	else if((info.codec_format == VIDEO_CODEC_FORMAT_H264)&& (info.width >= 1920 || info.height >= 1080)){
+//		LOGD("Does not support high-resolution(%d*%d) H264 format(0x%x)! \n", info.width, info.height, info.codec_format);
+//		goto FAIL;
+//	}
 //	else if (fy::strings::endswith(file, "wmv") || fy::strings::endswith(file, "avi")) { 	// 不支持文件格式
 //		mVideoviewTTPtr->pause();
 //		mPlayButtonPtr->setSelected(false);
@@ -207,6 +219,7 @@ static bool video_ctrl_play(const char* file, int msec = 0) {
 //		return false;
 //	}
 	else {
+		LOGD("[Video] Video gannina !   %s\n", file);
 		if(!mvideoPlayWindowPtr->isWndShow()) {
 			mvideoPlayWindowPtr->showWnd();
 			mVideoCtrlWindowPtr->hideWnd();
@@ -310,18 +323,37 @@ static bool _show_sys_info(unsigned long *freeram) {
 static void _event_mode_cb(event_mode_e mode) {
 	if (E_EVENT_MODE_GOBACK == mode) {
 		if (mvideoPlayWindowPtr->isWndShow()) {
-		    track_progress_ = mVideoviewTTPtr->getCurrentPosition();
-		    mVideoviewTTPtr->stop();
-		    mPlayButtonPtr->setSelected(false);
-		    mWindowMaskPtr->setVisible(true);
-		    mvideoPlayWindowPtr->hideWnd();
-		    mVideoCtrlWindowPtr->hideWnd();
-		    mActivityPtr->unregisterUserTimer(VIDEO_CTRL_VIEW);
+			// 如果视频播放窗口正在显示，根据进入方式决定返回行为
+			if (video_enter_type == E_VIDEO_ENTER_FROM_LIST) {
+				// 从列表进入的，返回列表
+				track_progress_ = mVideoviewTTPtr->getCurrentPosition();
+				mVideoviewTTPtr->stop();
+				mPlayButtonPtr->setSelected(false);
+				mWindowMaskPtr->setVisible(true);
+				mvideoPlayWindowPtr->hideWnd();
+				mVideoCtrlWindowPtr->hideWnd();
+				mActivityPtr->unregisterUserTimer(VIDEO_CTRL_VIEW);
+				video_enter_type = E_VIDEO_ENTER_FROM_APP;  // 重置状态
+				mode::set_switch_mode(E_SWITCH_MODE_GOBACK);  // 回到列表后设置为goback模式
+			} else {
+				// 从主应用进入的，直接返回主应用
+				track_progress_ = mVideoviewTTPtr->getCurrentPosition();
+				mVideoviewTTPtr->stop();
+				mPlayButtonPtr->setSelected(false);
+				mWindowMaskPtr->setVisible(true);
+				mvideoPlayWindowPtr->hideWnd();
+				mVideoCtrlWindowPtr->hideWnd();
+				mActivityPtr->unregisterUserTimer(VIDEO_CTRL_VIEW);
+				EASYUICONTEXT->goBack();
+			}
 		} else {
+			// 视频播放窗口没有显示，当前在列表界面
 			if (is_back) {
 				LOGD("[VIDEO] _s_play_index = %d", track_progress_);
 				std::string file = media::get_video_file(_s_select_storage, _s_play_index);
 				video_ctrl_play(file.c_str(), track_progress_);
+				video_enter_type = E_VIDEO_ENTER_FROM_LIST;  // 标记为从列表进入
+				mode::set_switch_mode(E_SWITCH_MODE_GOBACK);
 				is_back = false;
 			} else {
 				EASYUICONTEXT->goBack();
@@ -382,15 +414,22 @@ static void onUI_intent(const Intent *intentPtr) {
  */
 static void onUI_show() {
 	LOGD("[video] onUI_show");
-	mode::set_switch_mode(E_SWITCH_MODE_GOBACK);
 	is_video_activity_show = true;
 	is_back = false;
+
 	if (is_video_show) {
+		// 如果有视频在显示，说明是从主应用界面进入的
+		video_enter_type = E_VIDEO_ENTER_FROM_APP;
+		mode::set_switch_mode(E_SWITCH_MODE_NULL);  // 直接返回主应用界面
 		mvideoPlayWindowPtr->showWnd();
 	    mVideoCtrlWindowPtr->hideWnd();
 	    app::hide_topbar();
 		sys::setting::set_reverse_topbar_show(false);
+	} else {
+		// 没有视频显示，在列表界面
+		mode::set_switch_mode(E_SWITCH_MODE_GOBACK);
 	}
+
 	// 推迟检测播放，处理倒车界面未完全退出，视频播放异常问题
 	mActivityPtr->registerUserTimer(DELAY_CHECK_TIMER, 0);
 	if (mvideoPlayWindowPtr->isWndShow()) {
@@ -480,6 +519,7 @@ static bool onUI_Timer(int id){
 			LOGD("[video] delay check timer\n");
 			if (_s_play_index != -1) {
 				mVideoviewTTPtr->setVolume(0.0);
+				audio::change_audio_type(E_AUDIO_TYPE_VIDEO);
 				std::string file = media::get_video_file(_s_select_storage, _s_play_index);
 				video_ctrl_play(file.c_str(), track_progress_);
 			}
@@ -605,6 +645,13 @@ static void obtainListItemData_videoListView(ZKListView *pListView,ZKListView::Z
 static void onListItemClick_videoListView(ZKListView *pListView, int index, int id) {
     //LOGD(" onListItemClick_ videoListView  !!!\n");
 //	uart::set_sound_channel(SOUND_CHANNEL_ARM);
+	if (bt::is_calling()) {
+		return ;
+	}
+
+	// 标记为从列表进入视频播放界面
+	video_enter_type = E_VIDEO_ENTER_FROM_LIST;
+
 	std::string file = media::get_video_file(_s_select_storage, index);
 	if (_s_play_index == index && _s_select_storage == _s_play_storage) {
 		video_ctrl_play(file.c_str(), track_progress_);
@@ -613,6 +660,9 @@ static void onListItemClick_videoListView(ZKListView *pListView, int index, int 
 		_s_play_storage = _s_select_storage;
 	    video_ctrl_play(file.c_str());
 	}
+
+	// 设置为返回列表模式
+	mode::set_switch_mode(E_SWITCH_MODE_GOBACK);
 //    mtittleTextViewPtr->setText(file.substr(file.rfind("/")+1));
 //    mvideoPlayWindowPtr->showWnd();
 }
@@ -707,6 +757,11 @@ static bool onButtonClick_videoListButton(ZKButton *pButton) {
     mvideoListViewPtr->refreshListView();
     mvideoPlayWindowPtr->hideWnd();
     mActivityPtr->unregisterUserTimer(VIDEO_CTRL_VIEW);
+
+    // 回到列表后，重置为主应用进入模式
+    video_enter_type = E_VIDEO_ENTER_FROM_APP;  // 重置状态
+//    mode::set_switch_mode(E_SWITCH_MODE_GOBACK);  // 在列表界面时设置为goback模式
+
     return false;
 }
 
@@ -721,12 +776,18 @@ static bool onButtonClick_playModeButton(ZKButton *pButton) {
 
 static bool onButtonClick_PrevButton(ZKButton *pButton) {
     LOGD(" ButtonClick PrevButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     video_prev(true);
     return false;
 }
 
 static bool onButtonClick_PlayButton(ZKButton *pButton) {
     LOGD(" ButtonClick PlayButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     if (-1 == _s_play_index) {
     	return false;
     } else if (mVideoviewTTPtr->isPlaying()) {
@@ -742,6 +803,9 @@ static bool onButtonClick_PlayButton(ZKButton *pButton) {
 
 static bool onButtonClick_NextButton(ZKButton *pButton) {
     LOGD(" ButtonClick NextButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     video_next(true);
     return false;
 }

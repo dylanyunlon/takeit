@@ -146,11 +146,11 @@ static void _update_layout() {
 	macStepTextViewPtr->setText(acStep);
 }
 
-static void set_back_pic() {
-	bitmap_t *bg_bmp = NULL;
-	BitmapHelper::loadBitmapFromFile(bg_bmp, CONFIGMANAGER->getResFilePath("/link/wallpaper.jpg").c_str(), 3);
-	mTextViewBgPtr->setBackgroundBmp(bg_bmp);
-}
+//static void set_back_pic() {
+//	bitmap_t *bg_bmp = NULL;
+//	BitmapHelper::loadBitmapFromFile(bg_bmp, CONFIGMANAGER->getResFilePath("/link/wallpaper.jpg").c_str(), 3);
+//	mTextViewBgPtr->setBackgroundBmp(bg_bmp);
+//}
 /**
  * 注册定时器
  * 填充数组用于注册定时器
@@ -171,7 +171,7 @@ static void onUI_init(){
 
 //	mcp3TextViewPtr->setText(tips);
 //	maa3TextViewPtr->setText(tips);
-	set_back_pic();
+
 	_update_layout();
 }
 
@@ -190,6 +190,8 @@ static void onUI_intent(const Intent *intentPtr) {
  */
 static void onUI_show() {
 	//mmc3TextViewPtr->setText(fy::format("3.找到lylink_%s,点击进行连接", fy::gen_uuid_str().c_str()));
+//	set_back_pic();
+	mTextViewBgPtr->setBackgroundPic("/link/wallpaper.png");
 	mode::set_switch_mode(E_SWITCH_MODE_NULL);
 }
 
@@ -197,7 +199,7 @@ static void onUI_show() {
  * 当界面隐藏时触发
  */
 static void onUI_hide() {
-
+	mTextViewBgPtr->setBackgroundPic(NULL);
 }
 
 /*
@@ -205,6 +207,7 @@ static void onUI_hide() {
  */
 static void onUI_quit() {
 //	lk::remove_lylink_callback(_lylink_callback);
+	mTextViewBgPtr->setBackgroundPic(NULL);
 }
 
 /**

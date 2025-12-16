@@ -12,10 +12,12 @@
 #include "sysapp_context.h"
 #include "system/reverse.h"
 #include "utils/BrightnessHelper.h"
+#include <base/ui_handler.h>
 
 #define DELAY_PLAY_TIMER     1
+#define STOP_TIMER		9
 
-#define FRAME_VIEW_SYNC      1
+#define FRAME_VIEW_SYNC      0
 #define TOUCH_MOVE_THRESHOLD 5
 
 static bt_cb_t _s_bt_cb;
@@ -77,7 +79,13 @@ static void _link_view_show(const LYLINKAPI_VIDEO_PARAM *param) {
 			std::swap(vw, vh);
 		}
 		break;
-
+//	case LINK_TYPE_WIFICP: {
+//		vw = 1024
+//		if ((rot == 90) || (rot == 270)) {
+//			std::swap(vw, vh);
+//		}
+//	}
+//		break;
 	default:
 		if ((rot == 90) || (rot == 270)) {
 			std::swap(vw, vh);
@@ -93,6 +101,10 @@ static void _link_view_hide() {
 }
 
 static void _link_touch(LYLINK_TOUCHMODE_E mode, int x, int y) {
+//	if(lk::get_lylink_type() == LINK_TYPE_WIFICP){
+//		x = x * 800 / 1024;
+//		y = y * 480 / 600;
+//	}
 	lylinkapi_touch(0, mode, x, y);
 }
 
@@ -179,7 +191,8 @@ static void _link_stop() {
 		sys::setting::set_reverse_topbar_show(true);
 		app::show_topbar();
 	}
-	if(link_type != LINK_TYPE_WIFILY && link_type != LINK_TYPE_AIRPLAY) {
+//	if(link_type != LINK_TYPE_WIFILY && link_type != LINK_TYPE_AIRPLAY) {
+	if(link_type != LINK_TYPE_WIFILY){
 		// 回到本地模式
 		lk::video_stop();
 	}
@@ -230,8 +243,10 @@ static void onUI_init() {
     //Tips :添加 UI初始化的显示代码到这里,如:mText1Ptr->setText("123");
 	_bt_add_cb();
 	LayoutPosition pos = LayoutPosition(0, 0, ScreenHelper::getScreenWidth(), ScreenHelper::getScreenHeight());
-	mVideoView1Ptr->setPosition(pos);
-	mActivityPtr->setPosition(pos);
+    base::runInUiThreadUniqueDelayed("lylink_view_init", [pos](){
+        mVideoView1Ptr->setPosition(pos);
+        mActivityPtr->setPosition(pos);
+    }, 100);
 #if FRAME_VIEW_SYNC
 	mVideoView1Ptr->setVisible(false);
 #endif
@@ -253,12 +268,17 @@ static void onUI_intent(const Intent *intentPtr) {
 static void onUI_show() {
 	// 推迟检测播放，处理倒车界面未完全退出，播放异常问题
 	//usleep(1000*1000);
-	mActivityPtr->registerUserTimer(DELAY_PLAY_TIMER, 0);
+	mActivityPtr->registerUserTimer(DELAY_PLAY_TIMER, 900);
   	// 进入互联界面释放一下内存
 //	system("echo 3 > /proc/sys/vm/drop_caches");
 	fy::drop_caches();
 	app::hide_topbar();
 	sys::setting::set_reverse_topbar_show(false);
+	LOGD("[lylinkview] assist_switch: %d", sys::setting::is_assist_switch_enabled());
+	if (sys::setting::is_assist_switch_enabled()) {
+		LOGD("[lylink floatwnd] show floatwnd ---------\n");
+		app::show_floatwnd();
+	}
 }
 
 /*
@@ -267,15 +287,35 @@ static void onUI_show() {
 static void onUI_hide() {
 	mActivityPtr->unregisterUserTimer(DELAY_PLAY_TIMER);
 	_link_stop();
+
+	if (sys::setting::is_assist_switch_enabled()) {
+		app::hide_floatwnd();
+	}
+
 }
 
 /*
  * 当界面完全退出时触发
  */
 static void onUI_quit() {
+	// DELAY(100);
 	_bt_remove_cb();
 	mVideoView1Ptr->setTouchListener(NULL);
+
+//	mActivityPtr->registerUserTimer(STOP_TIMER, 900); // 没起到作用这里
+
+    // 添加：强制停止CarPlay连接尝试
+//    if (lk::get_lylink_type() == LINK_TYPE_WIFICP) {
+//    	lylinkapi_cmd(LYLINK_DISCONNECT_CARPLAY);
+//        DELAY(100); // 等待断开完成
+//    }
+
 	_link_stop();
+
+	if (sys::setting::is_assist_switch_enabled()) {
+		app::hide_floatwnd();
+	}
+
 }
 
 /**
@@ -301,6 +341,10 @@ static bool onUI_Timer(int id){
 		_link_start();
 		// 只执行一次，停掉该定时器
 		return false;
+	case STOP_TIMER:
+		_link_stop();
+		// 只执行一次，停掉该定时器
+		return false;
 	default:
 		break;
 	}
@@ -317,6 +361,7 @@ static bool onUI_Timer(int id){
  *            触摸事件将继续传递到控件上
  */
 static bool onlylinkviewActivityTouchEvent(const MotionEvent &ev) {
+	LOGD("[LYLINKVIEW] on touch event-------");
 	switch (ev.mActionStatus) {
 	case MotionEvent::E_ACTION_DOWN:	//触摸按下
 		//LOGD("时刻 = %ld 坐标  x = %d, y = %d", ev.mEventTime, ev.mX, ev.mY);

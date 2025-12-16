@@ -1,3 +1,4 @@
+
 #pragma once
 #include "uart/ProtocolSender.h"
 
@@ -21,6 +22,7 @@
 REGISTER_SYSAPP(APP_TYPE_SYS_TOPBAR, topbarActivity);
 static bt_cb_t _s_bt_cb;
 static void set_status_btn_visble_pos(ZKButton* pButton, bool isVisible);
+extern void fold_statusbar();
 
 static void sys_time_(tm t ) {
 	char buf[128] = {0};
@@ -384,12 +386,18 @@ static bool onButtonClick_sys_home(ZKButton *pButton) {
 
 static bool onButtonClick_backButton(ZKButton *pButton) {
     LOGD(" ButtonClick backButton !!!\n");
-	const char *app = EASYUICONTEXT->currentAppName();
+    const char *app = EASYUICONTEXT->currentAppName();
+
+    if (sys::setting::get_navibar_show()) {
+        fold_statusbar();
+        return false;
+    }
+
     switch (mode::get_switch_mode()) {
-    	case E_SWITCH_MODE_NULL:
-    		if (app && (strcmp(app, "desktopActivity") == 0)) {
-    			break;
-    		}
+        case E_SWITCH_MODE_NULL:
+            if (app && (strcmp(app, "desktopActivity") == 0)) {
+                break;
+            }
     		EASYUICONTEXT->goBack();
     		break;
     	case E_SWITCH_MODE_GOBACK:

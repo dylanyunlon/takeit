@@ -94,6 +94,7 @@ static sys_voice_s sys_voice;
 static std::set<_s_mcu_cb> _s_mcu_cb_set;
 static std::set<fm_state_cb> _s_fm_state_set;
 static std::set<fm_fre_cb> _s_fm_fre_set;
+static std::set<_s_power_cb> _s_power_state_set;
 
 static Mutex _s_mcu_cb_set_lock;
 static Mutex _s_uart_lock;
@@ -118,6 +119,14 @@ static void _notify_scan_cb(MCU_EVENT event, void* data, uint32_t len) {
 	Mutex::Autolock _l(_s_mcu_cb_set_lock);
 	for (auto it : _s_mcu_cb_set) {
 		(*it)(event, data, len);
+	}
+}
+
+static void _notify_power_state(bool state) {
+	Mutex::Autolock _l(_s_mcu_cb_set_lock);
+	for(auto it : _s_power_state_set)
+	{
+		it(state);
 	}
 }
 
@@ -295,6 +304,9 @@ static void _proc_parse_data(uint8_t cmd, const uint8_t *data, int len) {
 		break;
 	case CMD_BLE_TIRE:
 		tire::parseTirePressureProtocol(data, len);
+		break;
+	case CMD_POWER_STATUS:
+		_notify_power_state(data[0]);
 		break;
 	default:
 		break;
@@ -676,6 +688,15 @@ void remove_fm_fre_cb(fm_fre_cb cb){
 	_s_fm_fre_set.erase(cb);
 }
 
+void add_power_state_cb(_s_power_cb cb){
+	Mutex::Autolock _l(_s_mcu_cb_set_lock);
+	_s_power_state_set.insert(cb);
+}
+void remove_power_state_cb(_s_power_cb cb){
+	Mutex::Autolock _l(_s_mcu_cb_set_lock);
+	_s_power_state_set.erase(cb);
+}
+
 bool set_volume(float vol) {
 	LOGD("vol = %f",vol);
 	//vol = range_ctrl(vol, 0.f, 1.6f);
@@ -771,6 +792,26 @@ bool query_frequency(){
 	data[1] = 0xff;
 	return _send_frame_data(CMD_FM_FRE, data, TABLESIZE(data));
 }
+
+bool set_power_cr(bool status) {
+	uint8_t status_data[1] = {0};
+	status_data[0] = status;
+	return _send_frame_data(CMD_POWER_CR, status_data, TABLESIZE(status_data));
+}
+
+// 查询power按键状态
+bool query_power_status() {
+	uint8_t data[1] = {0};
+	data[0] = 0xff;
+	return _send_frame_data(CMD_POWER_STATUS, data, TABLESIZE(data));
+}
+
+bool app_turn_off() {
+	uint8_t data[1] = {0};
+	data[0] = 1;
+	return _send_frame_data(CMD_POWER_OFF, data, TABLESIZE(data));
+}
+
 
 }
 

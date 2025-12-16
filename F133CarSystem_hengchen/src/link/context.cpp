@@ -27,7 +27,7 @@ namespace lk {
 #define DEBUG_SAVE_WAV          0  // 1 保存音频数据
 #define DEBUG_SAVE_H264         0  // 1 保存h264视频数据
 #define ENABLE_PHONE_TRANSFER   0  // 1 使能通话数据转到独立线程播放
-#define ENABLE_LINK_START_HANDELER 0 // 1 互联启动、停止、重启放入handler中运行
+#define ENABLE_LINK_START_HANDELER 1 // 1 互联启动、停止、重启放入handler中运行
 
 #define MIX_MODE           1  // 是否是混音模式
 
@@ -711,8 +711,17 @@ static void _lylink_callback(LYLINKAPI_EVENT evt, int para0, void *para1) {
 			bt::set_bt_mute(bt_music_is_mute);
 		}
 		_s_link_type = LINK_TYPE_NULL;
+
+		// 在通话时突然断开互联，清除通话状态
+		if (_s_audio_info.call_state != CallState_Hang) {
+			_s_audio_info.call_state = CallState_Hang;
+			if (_s_audio_info.ringing) {
+				_s_audio_info.ringing = false;
+			}
+		}
 //		_video_player_deinit();
 		_clear_video_info();
+
 		break;
 //	case LYLINK_PHONE_CONNECT:
 //		if (((para0 == LINK_TYPE_WIFICP) || (para0 == LINK_TYPE_WIFIAUTO)) && (net::get_mode() == E_NET_MODE_AP)) {
@@ -812,8 +821,17 @@ static bool _start_link() {
 
 
 	LYLINKAPI_PARAM params = { 0 };
-	params.width = LINK_VIEW_WIDTH;
-	params.height = LINK_VIEW_HEIGHT;
+	if (sys::setting::get_link_mode() == E_LINK_MODE_AIRPLAY) {
+		params.width = 640;
+		params.height = 480;
+//	}
+//	else if (sys::setting::get_link_mode() == E_LINK_MODE_CARPLAY) {
+//		params.width = 800;
+//		params.height = 480;
+	} else {
+		params.width = LINK_VIEW_WIDTH;
+		params.height = LINK_VIEW_HEIGHT;
+	}
 	params.pos = DrivingPosition_Left;
 	params.mode = MIX_MODE ? LYLINK_START_ASYNC_NODEC : LYLINK_START_ASYNC_NOMIX;
 	params.callback = _lylink_callback;
@@ -865,12 +883,15 @@ static void _restart_link() {
 
 #if ENABLE_LINK_START_HANDELER
 void start_lylink() {
+	_handler.remove_messages(E_START_LYLINK);
 	_handler.send_message(E_START_LYLINK);
 }
 void stop_lylink() {
+	_handler.remove_messages(E_STOP_LYLINK);
 	_handler.send_message(E_STOP_LYLINK);
 }
 void restart_lylink() {
+	_handler.remove_messages(E_RESTART_LYLINK);
 	_handler.send_message(E_RESTART_LYLINK);
 }
 static void _message_handler(const fy::message *msg, const void *user_data) {

@@ -26,6 +26,7 @@ typedef enum {
 	MCU_UPD_FINISHED,
 	MCU_VERSION,			// string
 	MCU_PHONE_TIME,
+	MCU_POWER_STATUS,
 } MCU_EVENT;
 
 // 手机时间
@@ -39,7 +40,7 @@ struct mcu_time_t{
 };
 
 typedef void (*_s_mcu_cb)(MCU_EVENT event, void* data, uint32_t len);
-
+typedef void (*_s_power_cb) (bool status);
 typedef void (*fm_state_cb) (bool status);
 typedef void (*fm_fre_cb) (int fre);
 
@@ -57,6 +58,8 @@ void remove_fm_state_cb(fm_state_cb cb);
 void add_fm_fre_cb(fm_fre_cb cb);
 void remove_fm_fre_cb(fm_fre_cb cb);
 
+void add_power_state_cb(_s_power_cb cb);
+void remove_power_state_cb(_s_power_cb cb);
 
 bool set_volume(float vol);
 
@@ -89,6 +92,15 @@ bool query_fmswitch();
 
 //查询fm频率
 bool query_frequency();
+
+// 设置power按键功能通过应用控制
+bool set_power_cr(bool status);
+
+// 查询power按键状态
+bool query_power_status();
+
+// 应用关机
+bool app_turn_off();
 
 }
 

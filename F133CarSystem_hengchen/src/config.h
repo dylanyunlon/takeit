@@ -177,6 +177,7 @@
 
 #define APP_TYPE_SYS_TOPBAR		101
 #define APP_TYPE_SYS_CTRLBAR	100
+#define APP_TYPE_SYS_FLOATWND   104
 
 #define SHUTDOWN_PROP_KEY        "sys.shutdown.state"
 

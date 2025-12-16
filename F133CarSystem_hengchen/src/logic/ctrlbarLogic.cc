@@ -216,7 +216,7 @@ static bool onUI_Timer(int id){
  */
 static bool onctrlbarActivityTouchEvent(const MotionEvent &ev) {
 	static bool isHit;
-
+	LOGD("[ctrlbar] on touch, 时刻 = %ld 坐标  x = %d, y = %d", ev.mEventTime, ev.mX, ev.mY);
     switch (ev.mActionStatus) {
 	case MotionEvent::E_ACTION_DOWN://触摸按下
 		//LOGD("时刻 = %ld 坐标  x = %d, y = %d", ev.mEventTime, ev.mX, ev.mY);

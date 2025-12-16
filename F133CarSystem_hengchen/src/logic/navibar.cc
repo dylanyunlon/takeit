@@ -182,8 +182,12 @@ void fold_statusbar() {
 	if(pos.mTop <= 0){
 		pos.mTop = -pos.mHeight;
 		mnavibarPtr->setPosition(pos);
-	    SLIDEMANAGER->setCanSlide(false);
+		// 点击空白处，返回键，home收回下拉后，第一次下拉无效果
+	    if (!sys::setting::get_navibar_show()) {
+		    SLIDEMANAGER->setCanSlide(false);
+	    }
 	}
+	sys::setting::set_navibar_show(false);
 }
 
 namespace {
@@ -267,11 +271,10 @@ static void _UI_init() {
 	mfmTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_DOTS);
 	mbtButtonPtr->setLongMode(ZKTextView::E_LONG_MODE_DOTS);
 	mbtTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
-//	mMeridiemTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
 }
 
 static void set_fm_volume() {
-	audio::set_system_vol(1.6);
+	audio::set_system_vol(1.6, true);
 }
 
 static void _audio_output_mode_cb(audio_player_mode_e new_mode, audio_player_mode_e old_mode) {
@@ -291,6 +294,7 @@ static void _audio_output_mode_cb(audio_player_mode_e new_mode, audio_player_mod
 		mPlayVolSeekBarPtr->setTouchable(false);
 		mPlayVolSeekBarPtr->setProgress(mPlayVolSeekBarPtr->getMax());
 		mvoiceNumTextViewPtr->setText((int)(audio::get_system_vol() * 100));
+		LOGD("audio::get_system_vol() = %d",(int)(audio::get_system_vol() * 100));
 		uart::fm_switch(true);
 		sys::setting::set_fm_switch(true);
 		DELAY(120);
@@ -536,6 +540,9 @@ static bool onnavibarActivityTouchEvent(const MotionEvent &ev) {
 		break;
 	case MotionEvent::E_ACTION_UP:  //触摸抬起
 		SLIDEMANAGER->setCanSlide(true);
+		if (mnavibarPtr->getPosition().mTop == 0) {
+			sys::setting::set_navibar_show(true);
+		}
 		break;
 	default:
 		SLIDEMANAGER->setCanSlide(true);
@@ -621,6 +628,8 @@ static bool onButtonClick_settingButton(ZKButton *pButton) {
 
 static bool onButtonClick_Button1(ZKButton *pButton) {
     LOGD(" ButtonClick Button1 !!!\n");
+    sys::setting::set_navibar_show(true);
+    fold_statusbar();
     return false;
 }
 static void onProgressChanged_phoneSeekBar(ZKSeekBar *pSeekBar, int progress) {
@@ -631,3 +640,4 @@ static bool onButtonClick_phoneButton(ZKButton *pButton) {
     LOGD(" ButtonClick phoneButton !!!\n");
     return false;
 }
+

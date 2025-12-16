@@ -38,6 +38,7 @@
 #include "mode_observer.h"
 #include "media/audio_context.h"
 #include "media/music_player.h"
+// #include <base/ui_handler.h>
 
 #define CALL_TIMER		9
 
@@ -100,26 +101,30 @@ static void _switch_app_window(bool show) {
 
 static void _bt_call_cb(bt_call_state_e state) {
 	if (state == E_BT_CALL_STATE_OUTGOING) {        // 去电
-		std::string name = bt::get_call_contact();
+//		std::string name = bt::get_call_contact();
 		std::string num = bt::get_call_num();
-	    mnameTextViewPtr->setText(name == "" ? num : name);
+//	    mnameTextViewPtr->setText(name);
+	    mnumberTextViewPtr->setText(num);
 	    moutWindowPtr->setVisible(state == E_BT_CALL_STATE_OUTGOING);
 	    return;
 //	    LOGD("--%d-- --%s-- call_name:%s  call_num:%s \n", __LINE__, __FILE__, name.c_str(), num.c_str());
 	} else if (state == E_BT_CALL_STATE_INCOMING) {
-		if (bt::get_call_contact() == "") {
-		    mnameTextViewPtr->setTextTr("Unknown incoming call");
-		} else {
-			mnameTextViewPtr->setText(bt::get_call_contact());
-		}
+//		if (bt::get_call_contact() == "") {
+//		    mnameTextViewPtr->setTextTr("Unknown incoming call");
+//		} else {
+//			mnameTextViewPtr->setText(bt::get_call_contact());
+//		}
 	    mnumberTextViewPtr->setText(bt::get_call_num());
 	    minWindowPtr->setVisible(state == E_BT_CALL_STATE_INCOMING);
 	    return;
 	}
     minWindowPtr->setVisible(state != E_BT_CALL_STATE_TALKING);
 	moutWindowPtr->setVisible(state != E_BT_CALL_STATE_TALKING);
-	mcommunicateWindowPtr->setVisible(state == E_BT_CALL_STATE_TALKING);
-	mcallTimeTextViewPtr->setVisible(state == E_BT_CALL_STATE_TALKING);
+    // base::runInUiThreadUniqueDelayed("outcomewindow_wait_load_thread",[state](){
+    	mcommunicateWindowPtr->setVisible(state == E_BT_CALL_STATE_TALKING);
+    	mcallTimeTextViewPtr->setVisible(state == E_BT_CALL_STATE_TALKING);
+    // }, 100);
+
 }
 
 static void _bt_add_cb() {
@@ -170,16 +175,20 @@ static void onUI_init(){
     msoundButtonPtr->setSelected(bt::is_car_sound());
     _bt_add_cb();
 
-	std::string name = bt::get_call_contact();
+//	std::string name = bt::get_call_contact();
 	std::string num = bt::get_call_num();
-    mnameTextViewPtr->setText(name == "" ? num : name);
+//    mnameTextViewPtr->setText(name == "" ? num : name);
+    mnumberTextViewPtr->setText(num);
 //    LOGD("--%d-- --%s-- call_name:%s  call_num:%s \n", __LINE__, __FILE__, name.c_str(), num.c_str());
 
     bt_call_state_e call_state = bt::get_call_state();
     minWindowPtr->setVisible(call_state == E_BT_CALL_STATE_INCOMING);
     moutWindowPtr->setVisible(call_state == E_BT_CALL_STATE_OUTGOING);
-    mcommunicateWindowPtr->setVisible(call_state == E_BT_CALL_STATE_TALKING);
-	mcallTimeTextViewPtr->setVisible(call_state == E_BT_CALL_STATE_TALKING);
+    // base::runInUiThreadUniqueDelayed("incomewindow_wait_load_thread", [call_state](){
+    	mcommunicateWindowPtr->setVisible(call_state == E_BT_CALL_STATE_TALKING);
+		mcallTimeTextViewPtr->setVisible(call_state == E_BT_CALL_STATE_TALKING);
+	// }, 100);
+
 
 	redial_munber_str = "";
 	mdelButtonPtr->setLongClickListener(&delLongClickListener);
@@ -371,15 +380,15 @@ static bool onButtonClick_key0Button(ZKButton *pButton) {
 
 static bool onButtonClick_keyJINGButton(ZKButton *pButton) {
     LOGD(" ButtonClick keyJINGButton !!!\n");
-    put_number_str("*");
-    bt::redial("*");
+    put_number_str("#");
+    bt::redial("#");
     return false;
 }
 
 static bool onButtonClick_keyXINGButton(ZKButton *pButton) {
     LOGD(" ButtonClick keyXINGButton !!!\n");
-    put_number_str("#");
-    bt::redial("#");
+    put_number_str("*");
+    bt::redial("*");
     return false;
 }
 
@@ -397,6 +406,11 @@ static bool onButtonClick_outhangupButton(ZKButton *pButton) {
 
 static bool onButtonClick_queryMusicButton(ZKButton *pButton) {
     LOGD(" ButtonClick queryMusicButton !!!\n");
+    if (bt::is_calling()) {
+		return false;
+	}
+    audio::change_audio_type(E_AUDIO_TYPE_BT_MUSIC);
+    bt::set_bt_mute(false, true);
     EASYUICONTEXT->openActivity("btMusicActivity");
     EASYUICONTEXT->closeActivity("btRecordsActivity");
     EASYUICONTEXT->closeActivity("btContactsActivity");

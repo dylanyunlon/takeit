@@ -20,7 +20,7 @@
 #define D_ZKCAMERA_PROP_SIZE	  		"1920x1080"
 #define D_ZKCAMERA_PROP_RATE	 		25
 #define D_ZKCAMERA_PROP_CHN		 		0
-#define D_ZKCAMERA_PROP_SKIP			14
+#define D_ZKCAMERA_PROP_SKIP			25
 #define D_ZKCAMERA_PROP_ROT		 		0
 #define D_ZKCAMERA_PROP_BUFCNT		 	3
 #define D_ZKCAMERA_PROP_MEMTYPE		 	2
@@ -65,9 +65,11 @@
 
 #define BT_NAME                    		 "bt_name"
 #define DEV_NAME				   		 "dev_name"
+#define ASSIST_SWITCH              "assist_switch"
+#define FLOAT_BUTTON_POS           "float_button_pos"
 
 #define DEVICE_TYPE					 	 "XT"
-#define BT_DEVICE_NAME					 "Car BT"
+//#define BT_DEVICE_NAME					 "Car BT"
 
 #define TIRE_MODULE_FRONT_DATA	 		 "tire_module_front_data"
 #define TIRE_MODULE_REAR_DATA			 "tire_module_rear_data"
@@ -95,6 +97,7 @@
 
 #define SAVE_BRIGHTNESS    "save_brightness"
 #define BT_POWER_KEY                "bt_power_key"
+#define NAVIBAR_SHOW		"navibar_show"
 
 std::string sound_effect[] = {SOUND_EFFECT0,SOUND_EFFECT1,SOUND_EFFECT2,SOUND_EFFECT3,SOUND_EFFECT4,
 		SOUND_EFFECT5,SOUND_EFFECT6,SOUND_EFFECT7,SOUND_EFFECT8,SOUND_EFFECT9};
@@ -493,8 +496,27 @@ void enable_usb_adb(bool enabled) {
 	storage::put_int(USB_MODE, mode);
 }
 
+// std::string get_dev_name() {
+// 	return storage::get_string(DEV_NAME, DEVICE_TYPE + fy::gen_uuid_str());
+// }
 std::string get_dev_name() {
-	return storage::get_string(DEV_NAME, DEVICE_TYPE + fy::gen_uuid_str());
+   std::string stored_name = storage::get_string(DEV_NAME, DEVICE_TYPE + fy::gen_uuid_str());
+   if (stored_name.empty()) {
+       // 生成设备名称，确保不为空或0000
+       std::string uuid = fy::gen_uuid_str();
+       if (uuid == "_0000" || uuid.empty()) {
+           // 备用生成方法
+           srand(time(NULL));
+           uint16_t id = (time(NULL) & 0xFFFF) ^ (rand() & 0xFFFF);
+           if (id == 0) id = 0x1234;
+           char buf[8];
+           sprintf(buf, "_%04X", id);
+           uuid = std::string(buf);
+       }
+       stored_name = DEVICE_TYPE + uuid;
+       storage::put_string(DEV_NAME, stored_name);
+   }
+   return stored_name;
 }
 
 void set_bt_name(const std::string &name) {
@@ -502,7 +524,12 @@ void set_bt_name(const std::string &name) {
 }
 
 std::string get_bt_name() {
-	return storage::get_string(BT_NAME, BT_DEVICE_NAME);
+//	return storage::get_string(BT_NAME, BT_DEVICE_NAME);
+	static std::string default_bt_name = "";
+	if (default_bt_name.empty()) {
+		default_bt_name = "CAR-BT7002_" + fy::gen_uuid_str().substr(0, 5);
+	}
+	return storage::get_string(BT_NAME, default_bt_name);
 }
 
 void set_sound_mode(sound_mode_e mode) {
@@ -656,6 +683,37 @@ bool get_bt_power_key() {
 
 void set_bt_power_key(bool key) {
 	storage::put_bool(BT_POWER_KEY, key);
+}
+
+bool get_navibar_show() {
+	return storage::get_bool(NAVIBAR_SHOW, false);
+}
+
+void set_navibar_show(bool show) {
+	storage::put_bool(NAVIBAR_SHOW, show);
+}
+
+void set_assist_switch_enable(bool enabled) {
+	storage::put_bool(ASSIST_SWITCH, enabled);
+}
+
+bool is_assist_switch_enabled() {
+	return storage::get_bool(ASSIST_SWITCH, true);
+}
+
+void set_float_button_position(const LayoutPosition &pos) {
+	char buf[128];
+	sprintf(buf, "%d,%d,%d,%d", pos.mLeft, pos.mTop, pos.mWidth, pos.mHeight);
+	storage::put_string(FLOAT_BUTTON_POS, buf);
+}
+
+LayoutPosition get_float_button_position() {
+	LayoutPosition pos;
+	std::string str = storage::get_string(FLOAT_BUTTON_POS, "");
+	if (!str.empty()) {
+		sscanf(str.c_str(), "%d,%d,%d,%d", &pos.mLeft, &pos.mTop, &pos.mWidth, &pos.mHeight);
+	}
+	return pos;
 }
 }
 }

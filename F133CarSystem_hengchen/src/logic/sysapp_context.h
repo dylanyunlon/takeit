@@ -26,6 +26,11 @@ void hide_topbar();
 bool is_show_topbar();
 bool is_hit_topbar(int x, int y);
 
+void show_floatwnd();
+void hide_floatwnd();
+bool is_show_floatwnd();
+bool is_hit_floatwnd(int x, int y);
+
 LayoutPosition get_topbar_position();
 }
 

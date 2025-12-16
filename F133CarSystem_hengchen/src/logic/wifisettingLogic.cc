@@ -233,6 +233,8 @@ static void onUI_init() {
 	// 注意：按钮组件可能不支持 setLongMode 方法，如果报错请移除以下两行
 //	但buttonshowpwd的dots生效了，textview无法生效
 	mButtonShowPwdPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
+	mTextSsidPtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
+	mTextSecTypePtr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
 
 	WIFIMANAGER->getWifiScanInfosLock(sWifiInfos);
 	WIFIMANAGER->addWifiListener(&sMyWifiListener);

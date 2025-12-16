@@ -132,6 +132,7 @@ static void onUI_init(){
 			break;
 		}
 	}
+	mTextView27Ptr->setLongMode(ZKTextView::E_LONG_MODE_SCROLL_CIRCULAR);
 }
 
 /**

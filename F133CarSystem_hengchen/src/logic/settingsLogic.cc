@@ -17,6 +17,7 @@
 #include "manager/ConfigManager.h"
 #include "mode_observer.h"
 #include "media/audio_context.h"
+#include <base/time.hpp>
 
 #define DEFAULT_BT_NAME "BT_BOX"
 #define TIMEBIGSIZE 	45 	//时间设置中间字体大小
@@ -33,10 +34,10 @@
 
 static const char* systemTextTab[] = {"language","data","wifi","Debug","version"};
 
-// 修改：添加所有语言选项
+// 修改：将英文放在第一位作为默认语言
 static const char* languaueTextTab[] = {
-    "简体中文",                    // zh_CN
     "English(United States)",      // en_US
+    "简体中文",                    // zh_CN
     "Français(France)",           // fr_FRA
     "العربية",                   // ar
     "Czech",                    // cs_CZ
@@ -66,9 +67,10 @@ typedef enum {
 	SYSTEM_E,		// 系统版本
 }SYSTEMSHOWTYPE;
 
+// 修改：调整枚举顺序，英文放在第一位
 typedef enum {
-	CH_E,      // 中文
 	US_E,      // 英文
+	CH_E,      // 中文
 	FR_E,      // 法文
 	AR_E,      // 阿拉伯文
 	CS_E,      // 捷克文
@@ -84,16 +86,18 @@ typedef enum {
 }LANGUAGETYPE;
 
 
-static LANGUAGETYPE s_language_type;
+// 修改：将默认语言类型设置为英文
+static LANGUAGETYPE s_language_type = US_E;
 static SYSTEMSHOWTYPE s_system_type;
 static struct tm ptm;    //日期时间结构体
 static bool ThreeFalg = false;
 
+// 修改：更新语言代码映射，对应新的枚举顺序
 static void Get_CurrentCode(const std::string Code){
-	if(Code == "zh_CN"){
-		s_language_type = CH_E;
-	}else if(Code == "en_US"){
+	if(Code == "en_US"){
 		s_language_type = US_E;
+	}else if(Code == "zh_CN"){
+		s_language_type = CH_E;
 	}else if(Code == "fr_FRL"){
 		s_language_type = FR_E;
 	}else if(Code == "arL_AR"){
@@ -118,9 +122,13 @@ static void Get_CurrentCode(const std::string Code){
 		s_language_type = TR_E;
 	}else if(Code == "pt_BRL"){
 		s_language_type = PT_E;
+	}else {
+		// 修改：未知语言代码时默认使用英文
+		s_language_type = US_E;
 	}
 }
 
+// 修改：添加默认英文处理
 static void Update_CurrentCode(LANGUAGETYPE type){
 	std::string Code;
 	switch(type){
@@ -167,6 +175,8 @@ static void Update_CurrentCode(LANGUAGETYPE type){
 		Code = "pt_BRL";
 		break;
 	default:
+		// 修改：添加默认英文处理
+		Code = "en_US";
 		break;
 	}
 	sys::setting::update_localescode(Code.c_str());
@@ -306,9 +316,9 @@ static void systemWnd(bool show) {
 static void _event_mode_cb(event_mode_e mode) {
 	if (E_EVENT_MODE_GOBACK == mode) {
 		if (mLanguageWndPtr->isWndShow() || mSetdataWndPtr->isWndShow() || mversionWindowPtr->isWndShow()) {
-			if (mLanguageWndPtr->isWndShow()) {
-				_update_date();
-			}
+//			if (mLanguageWndPtr->isWndShow()) {
+//				_update_date();
+//			}
 			systemWnd(true);
 		} else {
 			EASYUICONTEXT->goBack();
@@ -351,6 +361,12 @@ static void _init_setting_info() {
 static void onUI_init(){
     //Tips :添加 UI初始化的显示代码到这里,如:mText1Ptr->setText("123");
 	Get_CurrentCode(LANGUAGEMANAGER->getCurrentCode());
+
+	// 修改：如果语言管理器返回的是空字符串或未知代码，确保默认使用英文
+	if (LANGUAGEMANAGER->getCurrentCode().empty()) {
+		s_language_type = US_E;
+		Update_CurrentCode(US_E);
+	}
 
 	mhourButton12Ptr->setSelected(!sys::setting::is_time_format_24h());
 	mhourButton24Ptr->setSelected(sys::setting::is_time_format_24h());
@@ -650,10 +666,11 @@ static void onListItemClick_systemListView(ZKListView *pListView, int index, int
 		break;
 	case SYSTEM_E:			// version
 		char version[32];
+		auto dt = base::buildDateTime();
 		uart::query_mcubt_version();
 		SystemProperties::getString("ro.build.date", version, "");
 		txt = fy::format("OS: %s", version);
-		apptxt = fy::format("APP: V%d.%d.%d",APP_MAJOR, APP_MINOR, APP_PATCH);
+		apptxt = fy::format("APP: V%d.%d.%d.%04d%02d%02d",APP_MAJOR, APP_MINOR, APP_PATCH,dt.year,dt.month,dt.day);
 		mosTextViewPtr->setText(txt);
 		mappTextViewPtr->setText(apptxt);
 

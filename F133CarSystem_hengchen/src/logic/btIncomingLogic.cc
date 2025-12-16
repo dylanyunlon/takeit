@@ -175,6 +175,9 @@ static bool onButtonClick_answerButton(ZKButton *pButton) {
 
 static bool onButtonClick_queryMusicButton(ZKButton *pButton) {
     LOGD(" ButtonClick queryMusicButton !!!\n");
+    if (bt::is_calling()) {
+		return false;
+	}
     EASYUICONTEXT->openActivity("btMusicActivity");
     EASYUICONTEXT->closeActivity("btRecordsActivity");
     EASYUICONTEXT->closeActivity("btContactsActivity");

@@ -32,6 +32,8 @@
 #include "uart/context.h"
 #include "bt/context.h"
 #include "link/context.h"
+#include "net/ap.h"
+#include "net/context.h"
 #include "system/setting.h"
 #include "utils/Loading_icon.hpp"
 #include "media/audio_context.h"
@@ -47,6 +49,23 @@ static zkf::IconRotate iconRotate;
 static bt_cb_t _s_bt_cb;
 
 static bt_dev_t next_connect_bt_info;				// 要切换的连接设备信息
+
+// 添加网络模式断开功能，参考linkhelpLogic.cc的实现
+static void _disconnect_wifi_for_bt() {
+	// 获取当前网络模式
+	net_mode_e current_mode = net::get_mode();
+	
+	// 如果当前不是AP模式，则断开wifi连接
+	if (current_mode == E_NET_MODE_WIFI) {
+		LOGD("[btsetting] disconnecting wifi for bluetooth operation");
+		// 切换到AP模式以断开wifi连接
+		net::change_mode(E_NET_MODE_AP);
+	} else if (current_mode == E_NET_MODE_P2P) {
+		LOGD("[btsetting] switching from P2P to AP mode for bluetooth operation");
+		// 从P2P模式切换到AP模式
+		net::change_mode(E_NET_MODE_AP);
+	}
+}
 
 static void _update_dev_name() {
 	mbtNameEditTextPtr->setText(bt::get_name());
@@ -105,7 +124,7 @@ static void _bt_power_cb(bt_power_state_e state) {
 		mbtEnableWindowPtr->hideWnd();
 		mconnDevTextViewPtr->setTextTr("ununited");
 		mopeningWndPtr->hideWnd();
-		iconRotate.requestExit();
+//		iconRotate.requestExit();
 		menableButtonPtr->setVisible(true);
 		//menableButtonPtr->setInvalid(false);
 		menableButtonPtr->setSelected(false);
@@ -113,16 +132,17 @@ static void _bt_power_cb(bt_power_state_e state) {
 	case E_BT_POWER_STATE_ON:
 		//menableButtonPtr->setInvalid(false);
 		mopeningWndPtr->hideWnd();
-		iconRotate.requestExit();
+//		iconRotate.requestExit();
 		menableButtonPtr->setVisible(true);
 		menableButtonPtr->setSelected(true);
 		mbtEnableWindowPtr->showWnd();
 		break;
 	case E_BT_POWER_STATE_CHANGING:
-		mopeningWndPtr->showWnd();
-		iconRotate.run();
-		menableButtonPtr->setVisible(false);
-		//menableButtonPtr->setInvalid(true);
+//		mopeningWndPtr->showWnd();
+		mopeningWndPtr->hideWnd();
+//		iconRotate.run();
+//		menableButtonPtr->setVisible(false);
+//		menableButtonPtr->setInvalid(true);
 		break;
 	}
 }
@@ -264,8 +284,16 @@ static void onUI_intent(const Intent *intentPtr) {
  * 当界面显示时触发
  */
 static void onUI_show() {
-	iconRotate.SetCtrl(mopeningPointerPtr, mopeningWndPtr);
+//	iconRotate.SetCtrl(mopeningPointerPtr, mopeningWndPtr);
+	// 在界面显示时断开wifi连接，避免与蓝牙操作产生冲突
+	_disconnect_wifi_for_bt();
+	
 	_bt_info_init();
+	if(sys::setting::get_bt_power_key()){
+		bt::power_on();
+	}else{
+		bt::power_off();
+	}
 	mode::set_switch_mode(E_SWITCH_MODE_NULL);
 }
 
@@ -273,8 +301,8 @@ static void onUI_show() {
  * 当界面隐藏时触发
  */
 static void onUI_hide() {
-	if (iconRotate.isRunning())
-		iconRotate.requestExitAndWait();
+//	if (iconRotate.isRunning())
+//		iconRotate.requestExitAndWait();
 
 }
 
@@ -283,8 +311,8 @@ static void onUI_hide() {
  */
 static void onUI_quit() {
 //	phone_book_sort.requestExitAndWait();
-	if (iconRotate.isRunning())
-		iconRotate.requestExitAndWait();
+//	if (iconRotate.isRunning())
+//		iconRotate.requestExitAndWait();
 	_bt_remove_cb();
 }
 
@@ -356,19 +384,19 @@ static void onListItemClick_matchedListView(ZKListView *pListView, int index, in
 	bt_dev_t click_dev;
 	bt::get_matched_dev_by_index(index, click_dev);
 
-	bt_dev_t conn_dev = bt::get_connect_dev();
-
-	if (click_dev.addr == conn_dev.addr) {
-		return;
-	}
-	if (bt::get_connect_state() == E_BT_CONNECT_STATE_CONNECTED) {
-		mconnectedNameTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_DOTS);
-		mconnectedNameTextViewPtr->setText(conn_dev.name);
-		mdisConnectWindowPtr->showWnd();
-		next_connect_bt_info = click_dev;
-	} else {
-		bt::connect(click_dev.addr.c_str());
-	}
+//	bt_dev_t conn_dev = bt::get_connect_dev();
+//
+//	if (click_dev.addr == conn_dev.addr) {
+//		return;
+//	}
+//	if (bt::get_connect_state() == E_BT_CONNECT_STATE_CONNECTED) {
+//		mconnectedNameTextViewPtr->setLongMode(ZKTextView::E_LONG_MODE_DOTS);
+//		mconnectedNameTextViewPtr->setText(conn_dev.name);
+//		mdisConnectWindowPtr->showWnd();
+//		next_connect_bt_info = click_dev;
+//	} else {
+//		bt::connect(click_dev.addr.c_str());
+//	}
 }
 
 static int getListItemCount_btListView(const ZKListView *pListView) {
@@ -489,6 +517,9 @@ static void onEditTextChanged_PinEditText(const std::string &text) {
 
 static bool onButtonClick_queryMusicButton(ZKButton *pButton) {
     LOGD(" ButtonClick queryMusicButton !!!\n");
+	if (bt::is_calling()) {
+		return false;
+	}
     if (lk::is_connected()) {
     	mbtTipsWindowPtr->showWnd();
     	return false;
@@ -542,4 +573,3 @@ static bool onButtonClick_btsettingButton(ZKButton *pButton) {
     EASYUICONTEXT->closeActivity("btRectcordsActivity");
     return false;
 }
-

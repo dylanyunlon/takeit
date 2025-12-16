@@ -134,7 +134,8 @@
     <string name="Start the upgrade">Начать обновление</string>
     <string name="No signal">Нет сигнала</string>
     <string name="explain">При включении/выключении этой функции происходит автоматическое отключение и повторное подключение. Подтвердите, хотите ли вы использовать эту функцию.</string>
-    <string name="Other devices are connected">Подключены другие устройства</string>
+    <string name="Other devices are connected">Подключены другие
+устройства</string>
     <string name="Authorization">Авторизация</string>
     <string name="Read auto code">Считывание кода авторизации</string>
     <string name="Lylink is not auto">Взаимосвязь не авторизована</string>

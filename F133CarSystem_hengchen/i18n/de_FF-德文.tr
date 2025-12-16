@@ -134,6 +134,8 @@
     <string name="Start the upgrade">Upgrade starten</string>
     <string name="No signal">Kein Signal</string>
     <string name="explain">Durch De-/Aktivieren dieser Funktion wird die Verbindung automatisch getrennt/hergestellt, bevor die Änderung wirksam wird. Wollen Sie diese Funktion nutzen?</string>
+    <string name="Other devices are connected">Andere Geräte sind
+angeschlossen</string>
     <string name="Authorization">Berechtigen</string>
     <string name="Read auto code">Autorisierungscode lesen</string>
     <string name="Lylink is not auto">Zusammenschaltung ist nicht autorisiert</string>
@@ -257,7 +259,7 @@
     <string name="contacts">Kontakte</string>
     <string name="This video cannot be played.">Die Wiedergabe dieses Videos wird nicht unterstützt</string>
     <string name="A total of">Insgesamt</string>
-    <string name="Audio output">Audioausgang</string>
+    <string name="Audio output">Audio Out</string>
     <string name="Close">Schließen</string>
     <string name="The phone is on a call">Das Telefon führt ein Gespräch</string>
     <string name="Unknown incoming call">Unbekannter eingehender Anruf</string>

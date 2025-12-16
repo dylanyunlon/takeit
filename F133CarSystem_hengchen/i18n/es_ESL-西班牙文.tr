@@ -134,7 +134,8 @@
     <string name="Start the upgrade">Iniciar la actualización</string>
     <string name="No signal">No hay señal</string>
     <string name="explain">Al activar o desactivar esta función, se desconectará y volverá a conectarse automáticamente antes de que surta efecto. Confirme si desea utilizar esta función.</string>
-    <string name="Other devices are connected">Hay otros dispositivos conectados</string>
+    <string name="Other devices are connected">Hay otros dispositivos
+conectados</string>
     <string name="Authorization">Autorización</string>
     <string name="Read auto code">Leer el código de autorización</string>
     <string name="Lylink is not auto">La interconexión no está autorizada.</string>

@@ -38,6 +38,7 @@
 #include "mode_observer.h"
 #include "link/context.h"
 #include "mode_observer.h"
+#include "sysapp_context.h"
 
 #define LINK_RESTART_TIMER 1
 
@@ -73,6 +74,9 @@ static void _sound_mode_cb(sound_mode_e mode) {
 		mBTButtonPtr->setSelected(false);
 		mAUXButtonPtr->setSelected(false);
 		mButtonFMPtr->setSelected(false);
+		mTextView4Ptr->setBackgroundPic("/FM/radio_fm_bg.png");
+		mTextView6Ptr->setBackgroundPic(NULL);
+		mTextView8Ptr->setBackgroundPic(NULL);
 		mLinkWindowPtr->hideWnd();
 		mFMWindowPtr->hideWnd();
 		mAUXWindowPtr->hideWnd();
@@ -84,6 +88,9 @@ static void _sound_mode_cb(sound_mode_e mode) {
 		mARMButtonPtr->setSelected(false);
 		mAUXButtonPtr->setSelected(false);
 		mButtonFMPtr->setSelected(false);
+		mTextView4Ptr->setBackgroundPic(NULL);
+		mTextView6Ptr->setBackgroundPic(NULL);
+		mTextView8Ptr->setBackgroundPic("/FM/radio_carpaly_bg.png");
 		mARMWindowPtr->hideWnd();
 		mFMWindowPtr->hideWnd();
 		mAUXWindowPtr->hideWnd();
@@ -95,6 +102,9 @@ static void _sound_mode_cb(sound_mode_e mode) {
 		mBTButtonPtr->setSelected(false);
 		mARMButtonPtr->setSelected(false);
 		mAUXButtonPtr->setSelected(false);
+		mTextView4Ptr->setBackgroundPic(NULL);
+		mTextView6Ptr->setBackgroundPic(NULL);
+		mTextView8Ptr->setBackgroundPic(NULL);
 		mARMWindowPtr->hideWnd();
 		mLinkWindowPtr->hideWnd();
 		mAUXWindowPtr->hideWnd();
@@ -106,6 +116,9 @@ static void _sound_mode_cb(sound_mode_e mode) {
 		mBTButtonPtr->setSelected(false);
 		mARMButtonPtr->setSelected(false);
 		mButtonFMPtr->setSelected(false);
+		mTextView4Ptr->setBackgroundPic(NULL);
+		mTextView6Ptr->setBackgroundPic("/FM/radio_aux_bg.png");
+		mTextView8Ptr->setBackgroundPic(NULL);
 		mARMWindowPtr->hideWnd();
 		mLinkWindowPtr->hideWnd();
 		mFMWindowPtr->hideWnd();
@@ -190,6 +203,9 @@ static void onUI_intent(const Intent *intentPtr) {
 static void onUI_show() {
 //	app::show_headwnd_widget();
 	mode::set_switch_mode(E_SWITCH_MODE_NULL);
+	if (!app::is_show_topbar()) {
+		app::show_topbar();
+	}
 }
 
 /*

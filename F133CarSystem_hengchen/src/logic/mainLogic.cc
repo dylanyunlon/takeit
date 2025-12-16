@@ -27,7 +27,7 @@
 *mListView1Ptr->refreshListView() 让mListView1 重新刷新，当列表数据变化后调用
 *mDashbroadView1Ptr->setTargetAngle(120) 在控件mDashbroadView1上指针显示角度调整到120度
 *
-* 在Eclipse编辑器中  使用 “alt + /”  快捷键可以打开智能提示
+* 在Eclipse编辑器中  使用 "alt + /"  快捷键可以打开智能提示
 */
 
 #include "net/context.h"
@@ -54,15 +54,58 @@
 #include "utils/BitmapHelper.h"
 #include <base/ui_handler.h>
 #include "system/hardware.h"
+#include <base/mount_notification.h>
+#include <base/time.hpp>
+#include "utils/TimeHelper.h"
+#include "mode_observer.h"
+#include "mcu_hash_checker.h"
 
 #define WIFIMANAGER			NETMANAGER->getWifiManager()
 
+#define KEY_LONG_PRESS_TIMEOUT    3000
+#define TIMER_POWERKEY_EVENT 	303
+#define TIMER_POWERKEY_OFF		304
+
 #define QUERY_LINK_AUTH_TIMER	3
 #define SWITCH_ADB_TIMER	4
+#define BT_MUSIC_ID3		5
+#define MCU_AUTO_UPGRADE	6
 #define MUSIC_ERROR_TIMER	20
+extern void fold_statusbar();
 
 static bt_cb_t _s_bt_cb;
 static bool _s_need_reopen_linkview;
+static int key_sec = 0;
+
+static bool _background_resources_loaded = false; // 背景资源加载状态
+static bool _is_exiting_reverse = false;      // 新增：标记是否正在从倒车模式退出
+
+static void init_default_language() {
+    std::string current_code = LANGUAGEMANAGER->getCurrentCode();
+
+    if (current_code.empty() || current_code == "zh_CN") {  // 当前语言代码为空、中文或系统首次启动的话就设置为英文
+        if (!FILE_EXIST("/data/.language_init_flag")) {
+            LOGD("First boot detected, setting default language to English");
+            sys::setting::update_localescode("en_US");
+            system("touch /data/.language_init_flag");
+            LOGD("Default language set to English (en_US)");
+        } else {  // 如果标志文件存在但语言仍是中文，不强制覆盖
+            LOGD("Language init flag exists, current language: %s", current_code.c_str());
+        }
+    } else {
+        LOGD("Current language already set: %s", current_code.c_str());
+    }
+}
+
+static void check_mcu_auto_upgrade() {
+    LOGD("[MAIN] Checking for MCU auto upgrade...");
+    
+    // LOGD("[Main] MCU auto upgrade conditions met, opening factory activity");
+    if(FILE_EXIST("/mnt/extsd/mcuautoupgrade")){
+		EASYUICONTEXT->openActivity("setfactoryActivity");
+	}
+
+}
 
 static void _register_timer_fun(int id, int time) {
 	mActivityPtr->registerUserTimer(id, time); // @suppress("无效参数")
@@ -93,6 +136,11 @@ static void _lylink_callback(LYLINKAPI_EVENT evt, int para0, void *para1) {
 				bt::power_off();
 			}
 			entry_lylink_ftu();
+		}
+		if(sys::setting::get_sound_mode() == E_SOUND_MODE_LINK){
+			if(media::music_is_playing()){
+				media::music_pause();
+			}
 		}
 		break;
 	case LYLINK_LINK_DISCONN:
@@ -315,7 +363,7 @@ static void set_back_pic() {
 
 static void _preload_resources() {
 	const char *pic_tab[] = {
-		"/res/font/sans.ttf",
+		"/res/font/sanswithfz_jp_it_pt.ttf",
 		"navi/bg_bt_n.png",
 		"navi/bg_bt_p.png",
 		"navi/bg_eq_n.png",
@@ -348,6 +396,44 @@ static void _preload_resources() {
 
 	return ;
 }
+
+//static uint32_t mDownTime;
+// 根据按键状态做出相应的操作
+static void key_status(bool down) { // down 是否按下
+	static bool is_down = false; // is_down 是否已经是按下状态
+	static uint32_t mDownTime;
+	mActivityPtr->unregisterUserTimer(TIMER_POWERKEY_EVENT);
+	if (down) {
+		if (!is_down) {
+			is_down = true;
+//			mDownTime = (uint32_t) fy::time::uptime();
+			mActivityPtr->registerUserTimer(TIMER_POWERKEY_OFF, 1000);
+			return ;
+		}
+//		if ((uint32_t) fy::time::uptime() - mDownTime >= KEY_LONG_PRESS_TIMEOUT) {
+//			// 长按关机
+//			if (sys::reverse_does_enter_status()) {
+//				LOGD("[main] is reverse status, don't proc key long press\n");
+//				return ;
+//			}
+//			uart::app_turn_off();
+//		}
+	} else {
+		if (is_down) {
+			// 短按抬起
+			if (sys::reverse_does_enter_status()) {
+				LOGD("[main] is reverse status, don't proc screensaver\n");
+				return ;
+			}
+
+			mActivityPtr->registerUserTimer(TIMER_POWERKEY_EVENT, 100);
+		}
+		is_down = false;
+		mActivityPtr->unregisterUserTimer(TIMER_POWERKEY_OFF);
+		key_sec = 0;
+	}
+}
+
 /**
  * 注册定时器
  * 填充数组用于注册定时器
@@ -357,7 +443,7 @@ static S_ACTIVITY_TIMEER REGISTER_ACTIVITY_TIMER_TAB[] = {
 //	{0,  1000}, //定时器id=0, 时间间隔1秒
 	{1,  1000},
 	{QUERY_LINK_AUTH_TIMER, 6000},
-	{SWITCH_ADB_TIMER, 4}, // 延迟打开ADB
+	{SWITCH_ADB_TIMER, 1000}, // 延迟打开ADB
 };
 
 /**
@@ -374,16 +460,19 @@ static void onUI_init() {
 	sys::setting::init();
 	// 打开温控线程
 	sys::hw::init();
-	// 调试版本：启动时直接设置USB模式为DEVICE模式
-	sys::change_usb_mode(E_USB_MODE_DEVICE);
 
 	// 串口初始化
 	uart::init();
 	// 上电mute
 	uart::set_amplifier_mute(0);
+	// 开机默认应用控制按键
+	uart::set_power_cr(1);
+
+	uart::add_power_state_cb(key_status);
 
 	// 蓝牙初始化
 	bt::init();
+	mActivityPtr->registerUserTimer(BT_MUSIC_ID3, 0);
 
 	// 网络初始化
 	net::init();
@@ -433,6 +522,8 @@ static void onUI_intent(const Intent *intentPtr) {
  * 当界面显示时触发
  */
 static void onUI_show() {
+	mode::set_switch_mode(E_SWITCH_MODE_NULL);
+    LOGD("[main] Transitioning setup gannina");
 	int curPos = -1;
 //	mDigitalClock2Ptr->setVisible(true);
     set_back_pic();
@@ -459,8 +550,10 @@ static void onUI_show() {
 		sys::setting::set_reverse_topbar_show(true);
 		app::show_topbar();
 	}
-
-	sys::change_usb_mode(E_USB_MODE_DEVICE);
+	// 添加：在系统初始化早期设置默认语言为英文
+	init_default_language();
+	check_mcu_auto_upgrade();
+	
 }
 
 /*
@@ -474,6 +567,7 @@ static void onUI_hide() {
  * 当界面完全退出时触发
  */
 static void onUI_quit() {
+	uart::remove_power_state_cb(key_status);
 	lk::remove_lylink_callback(_lylink_callback);
 	media::music_remove_play_status_cb(_music_play_status_cb);
 	mPlayProgressSeekbarPtr->setSeekBarChangeListener(NULL);
@@ -538,11 +632,16 @@ static bool onUI_Timer(int id) {
 				sys::change_usb_mode(E_USB_MODE_DEVICE);
 			}
 		} else {
-			sys::set_usb_config(E_USB_MODE_DEVICE);
+			sys::set_usb_config(E_USB_MODE_HOST);
 		}
 
 		// unmute
 		uart::set_amplifier_mute(1);
+	}
+		return false;
+	case BT_MUSIC_ID3:
+		if (bt::music_is_playing()) {
+			bt::query_music_info();
 	}
 		return false;
 	case MUSIC_ERROR_TIMER:
@@ -551,6 +650,28 @@ static bool onUI_Timer(int id) {
     case base::TIMER_UI_HANDLER:
       return base::UiHandler::onTimer();
       break;
+	  	case TIMER_POWERKEY_EVENT:
+		if (strcmp("screenOffActivity", EASYUICONTEXT->currentAppName()) == 0) {
+			EASYUICONTEXT->closeActivity("screenOffActivity");
+		} else {
+			fold_statusbar();
+	    	EASYUICONTEXT->openActivity("screenOffActivity");
+		}
+		return false;
+	case TIMER_POWERKEY_OFF:{
+		if ((key_sec++) >= 2) {
+			if (sys::reverse_does_enter_status()) {
+				LOGD("[main] is reverse status, don't proc key long press\n");
+				key_sec = 0;
+				return false;
+			}
+			if (lk::is_connected()) {
+				lk::stop_lylink();
+			}
+			uart::app_turn_off();
+		}
+	}
+		break;
 	default:
 		break;
 	}
@@ -568,9 +689,18 @@ static bool onUI_Timer(int id) {
  */
 static bool onmainActivityTouchEvent(const MotionEvent &ev) {
 	LayoutPosition pos = EASYUICONTEXT->getNaviBar()->getPosition();
+
+	static MotionEvent down_ev;
+	static bool allow_switch;
+
 	if (pos.mTop != -pos.mHeight) {	return false; } 	// 导航栏下滑了
 	switch (ev.mActionStatus) {
 	case MotionEvent::E_ACTION_DOWN:	//触摸按下
+		//LOGD("时刻 = %ld 坐标  x = %d, y = %d", ev.mEventTime, ev.mX, ev.mY);
+		if (app::is_hit_floatwnd(ev.mX, ev.mY))	{
+			allow_switch = true;
+			down_ev = ev;
+		}
 		break;
 	case MotionEvent::E_ACTION_MOVE:	//触摸滑动
 		break;
@@ -648,11 +778,11 @@ static bool onButtonClick_ToMusic(ZKButton *pButton) {
 		return false;
 	}
 
-	if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_MUSIC) {
-	    EASYUICONTEXT->openActivity("musicActivity");
-	} else if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_BT_MUSIC) {
-	    EASYUICONTEXT->openActivity("btMusicActivity");
-	}
+//	if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_MUSIC) {
+//	    EASYUICONTEXT->openActivity("musicActivity");
+//	} else if (sys::setting::get_music_play_dev() == E_AUDIO_TYPE_BT_MUSIC) {
+//	    EASYUICONTEXT->openActivity("btMusicActivity");
+//	}
     return false;
 }
 
@@ -774,63 +904,63 @@ static void onSlideItemClick_appSlideWindow(ZKSlideWindow *pSlideWindow, int ind
     //LOGD(" onSlideItemClick_ appSlideWindow %d !!!\n", index);
 	switch(index) {
 	case 0:
-	    LOGD(" ButtonClick CPButton !!!\n");
-	    open_link_activity(E_LINK_MODE_CARPLAY);
+    LOGD(" ButtonClick CPButton !!!\n");
+	open_link_activity(E_LINK_MODE_CARPLAY);
 		break;
 	case 1:
 		LOGD(" ButtonClick AAButton !!!\n");
-		open_link_activity(E_LINK_MODE_ANDROIDAUTO);
+    open_link_activity(E_LINK_MODE_ANDROIDAUTO);
 		break;
 	case 2:
 	    LOGD(" ButtonClick APButton !!!\n");
-	    open_link_activity(E_LINK_MODE_AIRPLAY);
+    open_link_activity(E_LINK_MODE_AIRPLAY);
     	break;
 	case 3:
 	    LOGD(" ButtonClick ACButton !!!\n");
-	    open_link_activity(E_LINK_MODE_LYLINK);
+    open_link_activity(E_LINK_MODE_LYLINK);
  		break;
 	case 4:
 	    LOGD(" ButtonClick MCButton !!!\n");
-	    open_link_activity(E_LINK_MODE_MIRACAST);
+    open_link_activity(E_LINK_MODE_MIRACAST);
 		break;
 	case 5:
 	    LOGD(" ButtonClick BtMusicButton !!!\n");
-		if (lk::is_connected()) {
-			mlinkTipsWindowPtr->showWnd();
+    if (lk::is_connected()) {
+		mlinkTipsWindowPtr->showWnd();
 			break;
-		}
-	    EASYUICONTEXT->openActivity("btsettingActivity");
+	}
+	EASYUICONTEXT->openActivity("btsettingActivity");
  		break;
 	case 6:  {
 	    LOGD(" ButtonClick MusicButton !!!\n");
-		if (lk::is_connected()) {
-			mlinkTipsWindowPtr->showWnd();
+    if (lk::is_connected()) {
+		mlinkTipsWindowPtr->showWnd();
 			break;
-		}
-	    EASYUICONTEXT->openActivity("musicActivity");
+	}
+	EASYUICONTEXT->openActivity("musicActivity");
 	}
 		break;
 	case 7:{
 	    LOGD(" ButtonClick VideoButton !!!\n");
-		if (lk::is_connected()) {
-			mlinkTipsWindowPtr->showWnd();
+    if (lk::is_connected()) {
+		mlinkTipsWindowPtr->showWnd();
 			break;
-		}
-	    EASYUICONTEXT->openActivity("videoActivity");
+	}
+	EASYUICONTEXT->openActivity("videoActivity");
 	}
 		break;
 	case 8: {
 		LOGD(" ButtonClick PhotoAlbum !!!\n");
-		if (lk::is_connected()) {
+    if (lk::is_connected()) {
 			mlinkTipsWindowPtr->showWnd();
 			break;
 		}
-		EASYUICONTEXT->openActivity("PhotoAlbumActivity");
+	EASYUICONTEXT->openActivity("PhotoAlbumActivity");
 	}
 		break;
 	case 9:
 	    LOGD(" ButtonClick setting !!!\n");
-	    EASYUICONTEXT->openActivity("setshowActivity");
+    EASYUICONTEXT->openActivity("setshowActivity");
 		break;
 	case 10:
 	    LOGD(" ButtonClick FM !!!\n");

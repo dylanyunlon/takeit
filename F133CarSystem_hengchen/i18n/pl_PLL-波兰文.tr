@@ -134,7 +134,8 @@
     <string name="Start the upgrade">Rozpocznij aktualizację</string>
     <string name="No signal">Brak sygnału</string>
     <string name="explain">Włączenie/wyłączenie tej funkcji spowoduje automatyczne rozłączenie i ponowne połączenie przed jej uruchomieniem. Potwierdź, czy chcesz korzystać z tej funkcji.</string>
-    <string name="Other devices are connected">Inne urządzenia są podłączone</string>
+    <string name="Other devices are connected">Inne urządzenia są 
+podłączone</string>
     <string name="Authorization">Autoryzacja</string>
     <string name="Read auto code">Odczytaj kod autoryzacji</string>
     <string name="Lylink is not auto">Połączenie międzysystemowe nie jest autoryzowane</string>

@@ -13,10 +13,23 @@
 #include "fy/os.hpp"
 #include "system/hardware.h"
 
+#define DELAY_START_PREVIEM_TIMER 1
+#define FORCE_HIDE_TOPBAR_TIMER   2
+
 static int _s_signal_check_count;
 //extern void screenOn_event();
 extern void fold_statusbar();
-//static float vol = 0.0;
+
+// 细化音量记录结构，支持三种音量类型
+typedef struct {
+	float system_vol;		// 系统音量
+	float bt_call_vol;		// 蓝牙通话音量
+	float lylink_call_vol;	// Lylink通话音量
+} volume_record_t;
+
+static volume_record_t vol_record = {0.0, 0.0, 0.0};
+
+//static bool effect = false;
 namespace {
 
 class MyPictureCallback : public ZKCameraView::IPictureCallback {
@@ -32,7 +45,7 @@ private:
 	virtual void onErrorCode(int error) {
 //		LOGD("@@ onErrorCode error: %d\n", error);
 		if (error == E_CAMERA_STATUS_CODE_NO_SIGNAL) {
-			if (_s_signal_check_count < 2) {   // 检测几次无信号才出提示
+			if (_s_signal_check_count < 10) {   // 检测几次无信号才出提示
 				_s_signal_check_count++;
 			} else {
 				mSignTextViewPtr->setVisible(true);
@@ -178,11 +191,29 @@ static audio_reverse_t _s_audio_reverse_tab[] = {
 	{ E_AUDIO_TYPE_LINEIN, false, audio::linein_is_playing, _linein_pause, _linein_resume },
 };
 
+// 保存当前所有音量状态
+static void save_volume_states() {
+	vol_record.system_vol = audio::get_system_vol();
+	// 根据当前通话状态获取相应音量
+	if (bt::is_calling()) {
+		// vol_record.bt_call_vol = audio::get_lylink_call_vol();
+	}
+	if (lk::is_connected() && lk::get_is_call_state() != CallState_Hang) {
+		// vol_record.lylink_call_vol = audio::get_lylink_call_vol();
+	}
+}
+
 static void reverse_show() {
+	LOGE("[reverse] link music_is_playing = %d", lk::music_is_playing());
+	
+	// 保存当前音量状态
+	save_volume_states();
+	
 	for (size_t i = 0; i < TAB_SIZE(_s_audio_reverse_tab); ++i) {
 		if (audio::get_audio_type() == _s_audio_reverse_tab[i].type) {
 			if (_s_audio_reverse_tab[i].is_playing()) {
 				_s_audio_reverse_tab[i].pause();
+				LOGE("[reverse] link music_is_playing = %d", lk::music_is_playing());
 				_s_audio_reverse_tab[i].playing = true;
 				return ;
 			}
@@ -256,7 +287,13 @@ static void onUI_init() {
 		mLinePainterPtr->setVisible(false);
 	}
 
-//	vol = audio::get_system_vol();
+	// 初始化音量记录结构
+	vol_record.system_vol = audio::get_system_vol();
+	// vol_record.bt_call_vol = audio::get_lylink_call_vol();  // 初始化为0，在实际通话时获取
+	// vol_record.lylink_call_vol = audio::get_lylink_call_vol();  // 初始化为0，在实际通话时获取
+
+//	effect = (lk::get_lylink_type() == LINK_TYPE_AIRPLAY) || (lk::get_lylink_type() == LINK_TYPE_MIRACAST)
+//			|| (lk::get_lylink_type() == LINK_TYPE_WIFILY);
 }
 
 /**
@@ -272,11 +309,28 @@ static void onUI_intent(const Intent *intentPtr) {
  * 当界面显示时触发
  */
 static void onUI_show() {
-//	bool effect = bt::is_calling() || (lk::is_connected() && lk::get_is_call_state() != CallState_Hang);
-//	audio::set_system_vol(0, !effect);
+//	if (effect) {
+//		audio::set_system_vol(0, effect);
+//	}
+	bool effect = bt::is_calling() || (lk::is_connected() && lk::get_is_call_state() != CallState_Hang);
+	
+	// 根据当前状态调整相应音量
+	if (bt::is_calling()) {
+		// 蓝牙通话中，静音系统音量，保持通话音量
+		// audio::set_system_vol(0, !effect);
+	} else if (lk::is_connected() && lk::get_is_call_state() != CallState_Hang) {
+		// Lylink通话中，静音系统音量，保持Lylink通话音量
+		// audio::set_system_vol(0, !effect);
+	} else {
+		// 非通话状态，静音系统音量
+		audio::set_system_vol(0, !effect);
+	}
 	fy::drop_caches();
 
-	reverse_show();
+
+
+//	reverse_show();
+	mActivityPtr->registerUserTimer(DELAY_START_PREVIEM_TIMER, 0);
 	if (sys::setting::is_reverse_topbar_show()) {
 		app::hide_topbar();
 	}
@@ -289,6 +343,7 @@ static void onUI_show() {
 	}
 	EASYUICONTEXT->screensaverOff();
 	BRIGHTNESSHELPER->screenOn();
+	mActivityPtr->registerUserTimer(FORCE_HIDE_TOPBAR_TIMER, 900);
 }
 
 /*
@@ -303,17 +358,32 @@ static void onUI_hide() {
  */
 static void onUI_quit() {
 	mCameraViewReversePtr->setErrorCodeCallback(NULL);
-//	bool effect = bt::is_calling() || (lk::is_connected() && lk::get_is_call_state() != CallState_Hang);
-//	audio::set_system_vol(vol, !effect);
+	// 恢复对应的音量设置
+	bool effect = bt::is_calling() || (lk::is_connected() && lk::get_is_call_state() != CallState_Hang);
+	if (bt::is_calling()) {
+		// audio::set_system_vol(vol_record.system_vol, true);
+		// bt::call_vol(vol_record.bt_call_vol);
+	} else if (lk::is_connected() && lk::get_is_call_state() != CallState_Hang) {
+		// audio::set_system_vol(vol_record.system_vol, true);
+		// audio::set_lylink_call_vol(vol_record.lylink_call_vol, true);
+	} else {
+		// 恢复系统音量
+		audio::set_system_vol(vol_record.system_vol, true);
+	}
 	if (sys::setting::is_reverse_topbar_show()) {
 		app::show_topbar();
 	}
-	reverse_quit();
+//	reverse_quit();
 
 	if (bt::is_calling() && lk::get_lylink_type() != LINK_TYPE_WIFIAUTO) {
 		EASYUICONTEXT->openActivity("callingActivity");
 	}
+//  强制清理内存 - 防止OOM导致的黑屏
 	fy::drop_caches();
+// 	usleep(200000); // 100ms~200ms - 给系统更多时间清理内存
+
+// //  再次强制清理，确保内存充足
+// 	fy::drop_caches();
 }
 
 /**
@@ -335,8 +405,17 @@ static void onProtocolDataUpdate(const SProtocolData &data) {
  */
 static bool onUI_Timer(int id){
 	switch (id) {
-		default:
-			break;
+	case DELAY_START_PREVIEM_TIMER:
+		mCameraViewReversePtr->startPreview();
+		return false;
+	case FORCE_HIDE_TOPBAR_TIMER:
+		if (app::is_show_topbar()) {
+			LOGW("[reverse] Force hiding topbar in reverse view");
+			app::hide_topbar();
+		}
+        return false;
+	default:
+		break;
 	}
     return true;
 }
